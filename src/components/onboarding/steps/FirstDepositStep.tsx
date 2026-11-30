@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Spinner } from '@/components/ui/Spinner';
 import { Button } from '@/components/ui/Button';
 import { random } from '@/lib/seeded-rng';
@@ -247,7 +248,7 @@ export default function FirstDepositStep({ onNext, onSkip, onBack }: FirstDeposi
       <div className="flex flex-col sm:flex-row gap-4 justify-center max-w-2xl mx-auto">
         <Button
           onClick={handleDeposit}
-          disabled={!finalAmount || finalAmount < 10 || isDepositing}
+          disabled={!finalAmount || isDepositing}
           className="flex-1 sm:flex-initial min-w-[140px]"
           data-qa="deposit-submit-button"
         >
@@ -269,6 +270,10 @@ export default function FirstDepositStep({ onNext, onSkip, onBack }: FirstDeposi
       {/* Help Links */}
       <div className="text-center max-w-2xl mx-auto">
         <p className="text-sm text-slate-400">
+          Questions about deposits?{' '}
+          <Link href="/help" className="text-green-400 hover:text-green-300 underline">
+            View deposit guide
+          </Link>
           {t.questionsPrompt}{' '}
           <button className="text-green-400 hover:text-green-300 underline">
             {t.viewGuide}

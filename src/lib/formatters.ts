@@ -127,12 +127,12 @@ function getTimestampFormatter() {
   return getCachedDateTimeFormat(TIMESTAMP_OPTIONS);
 }
 
-export function formatCurrency(value: number): string {
-  return getCurrencyFormatter().format(value);
+export function formatCurrency(value: number, overrides?: FormatOverrides): string {
+  return getCurrencyFormatter(overrides).format(value);
 }
 
-export function formatSignedCurrency(value: number): string {
-  const absoluteValue = getCurrencyFormatter().format(Math.abs(value));
+export function formatSignedCurrency(value: number, overrides?: FormatOverrides): string {
+  const absoluteValue = getCurrencyFormatter(overrides).format(Math.abs(value));
   const roundedValue = Number(value.toFixed(2));
 
   if (roundedValue > 0) {
@@ -181,8 +181,8 @@ export function numericSign(value: number): NumericSign {
  * Full-precision, locale-aware currency string for tooltips. Keeps up to 8
  * fraction digits so the underlying value is never silently truncated.
  */
-export function formatCurrencyPrecise(value: number): string {
-  return getPreciseCurrencyFormatter().format(value);
+export function formatCurrencyPrecise(value: number, overrides?: FormatOverrides): string {
+  return getPreciseCurrencyFormatter(overrides).format(value);
 }
 
 /**

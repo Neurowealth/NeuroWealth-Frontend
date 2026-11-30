@@ -11,6 +11,10 @@ export type ValidationTone = "error" | "success" | "warning";
 
 import { logger } from "./logger";
 import { random } from "./seeded-rng";
+import type { dictionaries } from "@/lib/i18n/messages";
+import { resolveStrategyLabel } from "./strategies";
+
+export type TransactionDomainMessages = (typeof dictionaries)["en"]["transactions"]["domain"];
 
 // Error recovery types
 export type RecoveryAction = "retry" | "edit" | "support";
@@ -123,6 +127,7 @@ export interface TransactionRequestPayload {
   intent: "quote" | "submit";
   kind: TransactionKind;
   values: TransactionFormValues;
+  strategyLabel?: string;
   simulation?: "auto" | "success" | "failure";
 }
 
@@ -157,12 +162,14 @@ const MINIMUM_AMOUNT = {
   withdrawal: 10,
 } as const;
 
-const STRATEGY_LABEL = "Balanced";
-
 const STELLAR_ADDRESS_PATTERN = /^G[A-Z2-7]{55}$/;
 
+export function isTransactionWalletAddress(value: string): boolean {
+  return STELLAR_ADDRESS_PATTERN.test(value.trim());
+}
+
 // Error recovery product copy mapping for each failure mode
-function getRecoveryCopy(t: any): Record<ErrorMode, TransactionRecoveryUI> {
+function getRecoveryCopy(t: TransactionDomainMessages["recovery"]): Record<ErrorMode, TransactionRecoveryUI> {
   return {
     network_error: {
       title: t.networkErrorTitle,
@@ -272,7 +279,12 @@ export function parsePreviewState(value: string | null): TransactionPreviewState
   return "interactive";
 }
 
-export function getTransactionContext(kind: TransactionKind, t: any): TransactionContext {
+export function getTransactionContext(
+  kind: TransactionKind,
+  t: TransactionDomainMessages["context"],
+  strategyLabel?: string,
+): TransactionContext {
+  const activeStrategyLabel = resolveStrategyLabel(strategyLabel);
   if (kind === "withdrawal") {
     return {
       kind,
@@ -289,7 +301,7 @@ export function getTransactionContext(kind: TransactionKind, t: any): Transactio
       minAmount: MINIMUM_AMOUNT.withdrawal,
       fee: NETWORK_FEE.withdrawal,
       availableAmount: AVAILABLE_AMOUNT.withdrawal,
-      strategyLabel: STRATEGY_LABEL,
+      strategyLabel: activeStrategyLabel,
       settlementLabel: t.sameDay,
       reviewLabel: t.treasuryReview,
     };
@@ -310,7 +322,7 @@ export function getTransactionContext(kind: TransactionKind, t: any): Transactio
     minAmount: MINIMUM_AMOUNT.deposit,
     fee: NETWORK_FEE.deposit,
     availableAmount: AVAILABLE_AMOUNT.deposit,
-    strategyLabel: STRATEGY_LABEL,
+    strategyLabel: activeStrategyLabel,
     settlementLabel: t.usuallyCompletes,
     reviewLabel: t.networkFee,
   };
@@ -351,7 +363,7 @@ export function parseAmount(value: string): number {
   return amount;
 }
 
-export function validateTransactionValues(kind: TransactionKind, values: TransactionFormValues, t: any): TransactionFieldErrors {
+export function validateTransactionValues(kind: TransactionKind, values: TransactionFormValues, t: TransactionDomainMessages): TransactionFieldErrors {
   const context = getTransactionContext(kind, t.context);
   const amount = parseAmount(values.amount);
   const errors: TransactionFieldErrors = {};
@@ -373,7 +385,7 @@ export function validateTransactionValues(kind: TransactionKind, values: Transac
   if (kind === "withdrawal") {
     if (!values.walletAddress.trim()) {
       errors.walletAddress = t.validation.enterDestination;
-    } else if (!STELLAR_ADDRESS_PATTERN.test(values.walletAddress.trim())) {
+    } else if (!isTransactionWalletAddress(values.walletAddress)) {
       errors.walletAddress = t.validation.validStellarAddress;
     }
   }
@@ -381,8 +393,14 @@ export function validateTransactionValues(kind: TransactionKind, values: Transac
   return errors;
 }
 
-export function buildTransactionQuote(kind: TransactionKind, values: TransactionFormValues, tContext: any, reference = generateReference(kind)): TransactionQuote {
-  const context = getTransactionContext(kind, tContext);
+export function buildTransactionQuote(
+  kind: TransactionKind,
+  values: TransactionFormValues,
+  tContext: TransactionDomainMessages["context"],
+  reference = generateReference(kind),
+  strategyLabel?: string,
+): TransactionQuote {
+  const context = getTransactionContext(kind, tContext, strategyLabel);
   const amount = roundCurrency(parseAmount(values.amount));
   const fee = NETWORK_FEE[kind];
   const totalDebit = roundCurrency(kind === "deposit" ? amount + fee : amount);
@@ -402,8 +420,21 @@ export function buildTransactionQuote(kind: TransactionKind, values: Transaction
   };
 }
 
-export function buildPendingTransaction(kind: TransactionKind, values: TransactionFormValues, tPending: any, tContext: any, nextStatus: "success" | "failure" = "success"): PendingTransaction {
-  const quote = buildTransactionQuote(kind, values, tContext);
+export function buildPendingTransaction(
+  kind: TransactionKind,
+  values: TransactionFormValues,
+  tPending: TransactionDomainMessages["pending"],
+  tContext: TransactionDomainMessages["context"],
+  nextStatus: "success" | "failure" = "success",
+  strategyLabel?: string,
+): PendingTransaction {
+  const quote = buildTransactionQuote(
+    kind,
+    values,
+    tContext,
+    undefined,
+    strategyLabel,
+  );
 
   return {
     kind,
@@ -417,7 +448,7 @@ export function buildPendingTransaction(kind: TransactionKind, values: Transacti
   };
 }
 
-export function buildTransactionReceipt(pending: PendingTransaction, status: "success" | "failure", tReceipt: any): TransactionReceipt {
+export function buildTransactionReceipt(pending: PendingTransaction, status: "success" | "failure", tReceipt: TransactionDomainMessages["receipt"]): TransactionReceipt {
   return {
     kind: pending.kind,
     status,
@@ -430,7 +461,12 @@ export function buildTransactionReceipt(pending: PendingTransaction, status: "su
   };
 }
 
-export function buildPreviewSnapshot(kind: TransactionKind, preview: TransactionPreviewState, t: any): TransactionPreviewSnapshot {
+export function buildPreviewSnapshot(
+  kind: TransactionKind,
+  preview: TransactionPreviewState,
+  t: TransactionDomainMessages,
+  strategyLabel?: string,
+): TransactionPreviewSnapshot {
   const baseValues = getDefaultTransactionValues(kind);
 
   if (preview === "validation") {
@@ -466,7 +502,13 @@ export function buildPreviewSnapshot(kind: TransactionKind, preview: Transaction
       stage: "confirm",
       form,
       fieldErrors: {},
-      quote: buildTransactionQuote(kind, form, t.context, `${kind === "deposit" ? "NW-DEP" : "NW-WDR"}-PREVIEW-CNFRM`),
+      quote: buildTransactionQuote(
+        kind,
+        form,
+        t.context,
+        `${kind === "deposit" ? "NW-DEP" : "NW-WDR"}-PREVIEW-CNFRM`,
+        strategyLabel,
+      ),
       pending: null,
       receipt: null,
     };
@@ -477,7 +519,14 @@ export function buildPreviewSnapshot(kind: TransactionKind, preview: Transaction
       kind === "withdrawal"
         ? { ...baseValues, amount: "4200" }
         : { ...baseValues, amount: "2500" };
-    const pending = buildPendingTransaction(kind, form, t.pending, t.context);
+    const pending = buildPendingTransaction(
+      kind,
+      form,
+      t.pending,
+      t.context,
+      "success",
+      strategyLabel,
+    );
 
     pending.reference = `${kind === "deposit" ? "NW-DEP" : "NW-WDR"}-PREVIEW-PEND`;
     pending.quote.reference = pending.reference;
@@ -497,7 +546,14 @@ export function buildPreviewSnapshot(kind: TransactionKind, preview: Transaction
       kind === "withdrawal"
         ? { ...baseValues, amount: "4200" }
         : { ...baseValues, amount: "2500" };
-    const pending = buildPendingTransaction(kind, form, t.pending, t.context, preview === "success" ? "success" : "failure");
+    const pending = buildPendingTransaction(
+      kind,
+      form,
+      t.pending,
+      t.context,
+      preview === "success" ? "success" : "failure",
+      strategyLabel,
+    );
 
     pending.reference = `${kind === "deposit" ? "NW-DEP" : "NW-WDR"}-PREVIEW-${preview.toUpperCase()}`;
     pending.quote.reference = pending.reference;
@@ -522,7 +578,7 @@ export function buildPreviewSnapshot(kind: TransactionKind, preview: Transaction
   };
 }
 
-export function buildStatusChips(kind: TransactionKind, values: TransactionFormValues, t: any): Array<{ label: string; tone: ValidationTone }> {
+export function buildStatusChips(kind: TransactionKind, values: TransactionFormValues, t: TransactionDomainMessages): Array<{ label: string; tone: ValidationTone }> {
   const context = getTransactionContext(kind, t.context);
 
   return [
@@ -578,7 +634,7 @@ export function mapErrorCodeToErrorMode(code: string): ErrorMode {
  */
 export function getTransactionRecoveryUI(
   codeOrMode: string,
-  t: any,
+  t: TransactionDomainMessages["recovery"],
   reference?: string,
 ): TransactionRecoveryUI {
   const normalized = codeOrMode.toLowerCase() as ErrorMode;

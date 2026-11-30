@@ -158,6 +158,14 @@ export interface AppMessages {
         paused: string;
         idle: string;
       };
+      events: {
+        depositTitle: string;
+        depositDesc: string;
+        withdrawalTitle: string;
+        withdrawalDesc: string;
+        rebalanceTitle: string;
+        rebalanceDesc: string;
+      };
     };
     portfolio: {
       overview: string;
@@ -755,6 +763,8 @@ export interface AppMessages {
       details: string;
     };
     noEvents: string;
+    loadError: string;
+    retry: string;
     notAvailable: string;
     expandDetails: string;
     collapseDetails: string;
@@ -776,6 +786,7 @@ export interface AppMessages {
     page: string;
     goTo: string;
     jumpToPage: string;
+    itemsCount: string;
     resultRange: string;
   };
   profile: {
@@ -939,6 +950,24 @@ export interface AppMessages {
       }[];
     };
   };
+  onboardingFlow: {
+    heading: string;
+    subtitle: string;
+    back: string;
+    skipAll: string;
+    stepProgress: string;
+    completion: {
+      title: string;
+      description: string;
+      goToDashboard: string;
+      reviewOnboarding: string;
+    };
+    steps: {
+      wallet: { title: string; description: string };
+      strategy: { title: string; description: string };
+      deposit: { title: string; description: string };
+    };
+  };
   onboardingSteps: {
     walletConnect: {
       title: string;
@@ -1072,7 +1101,11 @@ export interface AppMessages {
   topHeader: {
     notificationsAriaLabel: string;
   };
+  commandPalette: {
+    searchAriaLabel: string;
+  };
   notifications: {
+    unreadLabel: string;
     title: string;
     preferencesTitle: string;
     empty: string;
@@ -1131,6 +1164,7 @@ export interface AppMessages {
       connectFailedFallback: string;
       disconnectFailedFallback: string;
       modalMessage: string;
+      unavailable: string;
     };
   };
 }
@@ -1398,6 +1432,14 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
           live: "Live",
           paused: "Paused",
           idle: "Idle",
+        },
+        events: {
+          depositTitle: "Deposit received",
+          depositDesc: "+{{amount}} USDC deposited and routed to active strategy.",
+          withdrawalTitle: "Withdrawal processed",
+          withdrawalDesc: "-{{amount}} liquidity released to destination wallet.",
+          rebalanceTitle: "Auto-rebalance executed",
+          rebalanceDesc: "Strategy drift corrected. APY improved by {{apyGain}}%.",
         },
       },
       portfolio: {
@@ -2010,6 +2052,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         details: "Details",
       },
       noEvents: "No events found",
+      loadError: "Failed to load audit events. Please try again.",
+      retry: "Retry",
       notAvailable: "N/A",
       expandDetails: "Expand details",
       collapseDetails: "Collapse details",
@@ -2031,6 +2075,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       page: "Page {page}",
       goTo: "Go to",
       jumpToPage: "Jump to page",
+      itemsCount: "{count} items",
       resultRange: "{start}–{end} of {total}",
     },
     profile: {
@@ -2384,6 +2429,24 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         ],
       },
     },
+    onboardingFlow: {
+      heading: "Get Started with NeuroWealth",
+      subtitle: "Complete these simple steps to set up your investment account",
+      back: "Back",
+      skipAll: "Skip All",
+      stepProgress: "Step {current} of {total}",
+      completion: {
+        title: "Welcome to NeuroWealth!",
+        description: "You've successfully completed the onboarding process. You're all set to start your investment journey.",
+        goToDashboard: "Go to Dashboard",
+        reviewOnboarding: "Review Onboarding",
+      },
+      steps: {
+        wallet: { title: "Connect Wallet", description: "Secure your account" },
+        strategy: { title: "Choose Strategy", description: "Set your preferences" },
+        deposit: { title: "Make Deposit", description: "Start investing" },
+      },
+    },
     onboardingSteps: {
       walletConnect: {
         title: "Connect Your Wallet",
@@ -2522,7 +2585,11 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
     topHeader: {
       notificationsAriaLabel: "Notifications",
     },
+    commandPalette: {
+      searchAriaLabel: "Search routes and actions",
+    },
     notifications: {
+      unreadLabel: "Unread",
       title: "Notifications",
       preferencesTitle: "Preferences",
       empty: "No notifications yet.",
@@ -2584,6 +2651,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         disconnectFailedFallback: "Failed to disconnect wallet",
         modalMessage:
           "🧠 Connect your Stellar wallet to access NeuroWealth's AI-powered investment strategies and portfolio management tools.",
+        unavailable: "Connecting a wallet is not available on this page. Open the dashboard to connect.",
       },
     },
   },
@@ -2846,6 +2914,14 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
           live: "En direct",
           paused: "En pause",
           idle: "Inactif",
+        },
+        events: {
+          depositTitle: "Dépôt reçu",
+          depositDesc: "+{{amount}} USDC déposés et acheminés vers la stratégie active.",
+          withdrawalTitle: "Retrait traité",
+          withdrawalDesc: "-{{amount}} de liquidités libérées vers le portefeuille de destination.",
+          rebalanceTitle: "Rééquilibrage automatique exécuté",
+          rebalanceDesc: "Dérive de la stratégie corrigée. APY amélioré de {{apyGain}} %.",
         },
       },
       portfolio: {
@@ -3354,79 +3430,79 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
 
       domain: {
         context: {
-          withdrawFunds: "Withdraw funds",
-          withdrawIntro: "Move settled capital out of NeuroWealth with clear validation and a traceable receipt.",
-          reviewWithdrawal: "Review withdrawal",
-          confirmWithdrawal: "Confirm withdrawal",
-          withdrawalAmount: "Withdrawal amount",
-          withdrawHint: "Minimum withdrawal is 10 USDC. Amounts above 10,000 USDC may require an extra treasury check.",
-          destinationWallet: "Destination wallet",
-          destinationHint: "Enter a Stellar public address that starts with G. We validate before confirmation.",
-          vaultReady: "Vault account ready",
-          sameDay: "Same-day settlement",
-          treasuryReview: "Treasury review may apply",
-          addCapital: "Add capital",
-          depositIntro: "Deposit USDC from your connected wallet and confirm the amount, fees, and request reference before submission.",
-          reviewDeposit: "Review deposit",
-          confirmDeposit: "Confirm deposit",
-          depositAmount: "Deposit amount",
-          depositHint: "Minimum deposit is 10 USDC. Stellar network fees stay separate from the credited deposit amount.",
-          fundingWallet: "Funding wallet",
-          fundingHint: "Use the connected Freighter wallet for the funding step. Disconnecting blocks submission until you reconnect.",
-          freighterConnected: "Freighter connected",
-          usuallyCompletes: "Usually completes in under 20 seconds",
-          networkFee: "Network fee shown at confirmation",
+          withdrawFunds: "Retirer des fonds",
+          withdrawIntro: "Retirez le capital réglé de NeuroWealth avec une validation claire et un reçu traçable.",
+          reviewWithdrawal: "Vérifier le retrait",
+          confirmWithdrawal: "Confirmer le retrait",
+          withdrawalAmount: "Montant du retrait",
+          withdrawHint: "Le retrait minimum est de 10 USDC. Les montants supérieurs à 10 000 USDC peuvent nécessiter un contrôle supplémentaire de la trésorerie.",
+          destinationWallet: "Portefeuille de destination",
+          destinationHint: "Saisissez une adresse publique Stellar commençant par G. Nous la validons avant la confirmation.",
+          vaultReady: "Compte du coffre prêt",
+          sameDay: "Règlement le jour même",
+          treasuryReview: "Un contrôle de la trésorerie peut s'appliquer",
+          addCapital: "Ajouter du capital",
+          depositIntro: "Déposez des USDC depuis votre portefeuille connecté et confirmez le montant, les frais et la référence de la demande avant l'envoi.",
+          reviewDeposit: "Vérifier le dépôt",
+          confirmDeposit: "Confirmer le dépôt",
+          depositAmount: "Montant du dépôt",
+          depositHint: "Le dépôt minimum est de 10 USDC. Les frais du réseau Stellar sont distincts du montant crédité.",
+          fundingWallet: "Portefeuille de financement",
+          fundingHint: "Utilisez le portefeuille Freighter connecté pour l'étape de financement. Une déconnexion bloque l'envoi jusqu'à la reconnexion.",
+          freighterConnected: "Freighter connecté",
+          usuallyCompletes: "Se termine généralement en moins de 20 secondes",
+          networkFee: "Frais de réseau affichés lors de la confirmation",
         },
         validation: {
-          connectFunding: "Connect a funding wallet before submitting a deposit.",
-          reconnectVault: "Reconnect your vault wallet before withdrawing funds.",
-          enterAmount: "Enter an amount to continue.",
-          validAmount: "Enter a valid amount greater than 0.",
-          minDeposit: (min: number) => `Minimum deposit amount is ${min} USDC.`,
-          minWithdrawal: (min: number) => `Minimum withdrawal amount is ${min} USDC.`,
-          fundingAvailable: (amt: string) => `Funding wallet only has ${amt} USDC available.`,
-          withdrawAvailable: (amt: string) => `Available to withdraw is ${amt} USDC.`,
-          enterDestination: "Enter a destination wallet address.",
-          validStellarAddress: "Use a valid Stellar public address that starts with G.",
+          connectFunding: "Connectez un portefeuille de financement avant d'envoyer un dépôt.",
+          reconnectVault: "Reconnectez votre portefeuille de coffre avant de retirer des fonds.",
+          enterAmount: "Saisissez un montant pour continuer.",
+          validAmount: "Saisissez un montant valide supérieur à 0.",
+          minDeposit: (min: number) => `Le montant minimum du dépôt est de ${min} USDC.`,
+          minWithdrawal: (min: number) => `Le montant minimum du retrait est de ${min} USDC.`,
+          fundingAvailable: (amt: string) => `Le portefeuille de financement ne dispose que de ${amt} USDC.`,
+          withdrawAvailable: (amt: string) => `Le montant disponible pour le retrait est de ${amt} USDC.`,
+          enterDestination: "Saisissez une adresse de portefeuille de destination.",
+          validStellarAddress: "Utilisez une adresse publique Stellar valide commençant par G.",
         },
         pending: {
-          statusLabel: "Pending on Stellar",
-          submittingDeposit: "Submitting your deposit and waiting for network confirmation.",
-          submittingWithdrawal: "Submitting your withdrawal and waiting for liquidity settlement.",
-          feeExpired: "Network fee estimate expired before submission. Refresh the quote and try again.",
-          liquidityChanged: "Treasury liquidity changed mid-flight. Retry after reviewing the updated amount.",
+          statusLabel: "En attente sur Stellar",
+          submittingDeposit: "Envoi de votre dépôt et attente de la confirmation du réseau.",
+          submittingWithdrawal: "Envoi de votre retrait et attente du règlement de la liquidité.",
+          feeExpired: "L'estimation des frais de réseau a expiré avant l'envoi. Actualisez le devis et réessayez.",
+          liquidityChanged: "La liquidité de la trésorerie a changé en cours de route. Réessayez après avoir vérifié le montant mis à jour.",
         },
         receipt: {
-          depositConfirmed: "Deposit confirmed and added to your active strategy.",
-          withdrawalConfirmed: "Withdrawal confirmed and ready for your destination wallet.",
-          failed: "Transaction failed before final settlement.",
-          explorerAvailable: "Explorer reference available after backend wiring",
+          depositConfirmed: "Dépôt confirmé et ajouté à votre stratégie active.",
+          withdrawalConfirmed: "Retrait confirmé et prêt pour votre portefeuille de destination.",
+          failed: "La transaction a échoué avant le règlement final.",
+          explorerAvailable: "Référence de l'explorateur disponible après l'intégration du backend",
         },
         statusChips: {
-          walletRequired: "Wallet required",
-          depositCapacity: (amt: string) => `Deposit capacity ${amt}`,
-          withdrawalCapacity: (amt: string) => `Available ${amt}`,
+          walletRequired: "Portefeuille requis",
+          depositCapacity: (amt: string) => `Capacité de dépôt ${amt}`,
+          withdrawalCapacity: (amt: string) => `Disponible ${amt}`,
         },
         recovery: {
-          networkErrorTitle: "Connection lost",
-          networkErrorDesc: "Your connection to the service was interrupted. Please check your network and try again, or contact support if the problem persists.",
-          timeoutTitle: "Request timed out",
-          timeoutDesc: "The server took too long to respond. Your amount and wallet settings are still saved. Retry the request or adjust your amount and try again.",
-          serverErrorTitle: "Service experiencing issues",
-          serverErrorDesc: "Service is temporarily unavailable or experiencing issues. Your details are saved. Try again in a few moments, or contact support for assistance.",
-          validationErrorTitle: "Validation failed",
-          validationErrorDesc: "The amount or wallet details didn't pass validation. Review your entries and make corrections before retrying.",
-          quotaErrorTitle: "Amount exceeds limit",
-          quotaErrorDesc: "The amount exceeds your available balance or transaction limit. Adjust the amount to a lower value and try again.",
-          stateConflictTitle: "Account state changed",
-          stateConflictDesc: "Your account balance, wallet, or transaction status changed. Review your current balance and wallet settings, then retry.",
-          unknownErrorTitle: "Something went wrong",
-          unknownErrorDesc: "An unexpected error occurred while processing your transaction. Your details are saved. Please try again or contact support for help.",
-          actionRetry: "Retry request",
-          actionEdit: "Edit details",
-          actionSupport: "Contact support",
-          actionBack: "Go back",
-          actionReview: "Review and retry",
+          networkErrorTitle: "Connexion perdue",
+          networkErrorDesc: "Votre connexion au service a été interrompue. Vérifiez votre réseau et réessayez, ou contactez le support si le problème persiste.",
+          timeoutTitle: "Délai d'attente dépassé",
+          timeoutDesc: "Le serveur a mis trop de temps à répondre. Votre montant et les paramètres de votre portefeuille sont conservés. Réessayez la demande ou modifiez votre montant puis réessayez.",
+          serverErrorTitle: "Le service rencontre des problèmes",
+          serverErrorDesc: "Le service est temporairement indisponible ou rencontre des problèmes. Vos informations sont conservées. Réessayez dans quelques instants ou contactez le support pour obtenir de l'aide.",
+          validationErrorTitle: "Échec de la validation",
+          validationErrorDesc: "Le montant ou les informations du portefeuille n'ont pas passé la validation. Vérifiez vos saisies et corrigez-les avant de réessayer.",
+          quotaErrorTitle: "Le montant dépasse la limite",
+          quotaErrorDesc: "Le montant dépasse votre solde disponible ou votre limite de transaction. Saisissez un montant inférieur et réessayez.",
+          stateConflictTitle: "L'état du compte a changé",
+          stateConflictDesc: "Le solde de votre compte, votre portefeuille ou l'état de la transaction a changé. Vérifiez votre solde et les paramètres de votre portefeuille, puis réessayez.",
+          unknownErrorTitle: "Une erreur s'est produite",
+          unknownErrorDesc: "Une erreur inattendue s'est produite lors du traitement de votre transaction. Vos informations sont conservées. Réessayez ou contactez le support pour obtenir de l'aide.",
+          actionRetry: "Réessayer la demande",
+          actionEdit: "Modifier les détails",
+          actionSupport: "Contacter le support",
+          actionBack: "Retour",
+          actionReview: "Vérifier et réessayer",
         },
       },
     },
@@ -3458,6 +3534,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         details: "Détails",
       },
       noEvents: "Aucun événement trouvé",
+      loadError: "Impossible de charger les événements d'audit. Veuillez réessayer.",
+      retry: "Réessayer",
       notAvailable: "N/D",
       expandDetails: "Afficher les détails",
       collapseDetails: "Masquer les détails",
@@ -3479,6 +3557,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       page: "Page {page}",
       goTo: "Aller à",
       jumpToPage: "Aller à la page",
+      itemsCount: "{count} éléments",
       resultRange: "{start}–{end} sur {total}",
     },
     profile: {
@@ -3832,6 +3911,24 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         ],
       },
     },
+    onboardingFlow: {
+      heading: "Commencez avec NeuroWealth",
+      subtitle: "Suivez ces étapes simples pour configurer votre compte d'investissement",
+      back: "Retour",
+      skipAll: "Tout passer",
+      stepProgress: "Étape {current} sur {total}",
+      completion: {
+        title: "Bienvenue sur NeuroWealth !",
+        description: "Vous avez terminé le processus d'intégration. Vous êtes prêt à commencer votre parcours d'investissement.",
+        goToDashboard: "Aller au tableau de bord",
+        reviewOnboarding: "Revoir l'intégration",
+      },
+      steps: {
+        wallet: { title: "Connecter le wallet", description: "Sécurisez votre compte" },
+        strategy: { title: "Choisir la stratégie", description: "Définissez vos préférences" },
+        deposit: { title: "Effectuer un dépôt", description: "Commencez à investir" },
+      },
+    },
     onboardingSteps: {
       walletConnect: {
         title: "Connecter votre wallet",
@@ -3970,7 +4067,11 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
     topHeader: {
       notificationsAriaLabel: "Notifications",
     },
+    commandPalette: {
+      searchAriaLabel: "Rechercher des pages et des actions",
+    },
     notifications: {
+      unreadLabel: "Non lue",
       title: "Notifications",
       preferencesTitle: "Préférences",
       empty: "Aucune notification pour le moment.",
@@ -4032,6 +4133,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         disconnectFailedFallback: "Impossible de déconnecter le portefeuille",
         modalMessage:
           "🧠 Connectez votre portefeuille Stellar pour accéder aux stratégies d'investissement et aux outils de gestion de portefeuille de NeuroWealth propulsés par l'IA.",
+        unavailable: "Connecting a wallet is not available on this page. Open the dashboard to connect.",
       },
     },
   },
