@@ -1,74 +1,130 @@
-import { dictionaries } from "@/lib/i18n/messages";
-import { getActiveLocale } from "@/lib/i18n/locale-state";
 import {
-  getDisplayCurrency,
-  getDisplayLocale,
-  normalizeDisplayCurrency,
-  normalizeDisplayLocale,
-} from "@/lib/i18n/display-preferences";
+  getActiveIntlLocale,
+  getActiveLocale,
+  subscribeToLocaleChange,
+} from "@/lib/i18n/locale-state";
+import { dictionaries } from "@/lib/i18n/messages";
 
-/**
- * Per-call override of the saved display locale/currency (#1278). Invalid
- * values are ignored and the saved preference is used instead.
- */
-export interface FormatOverrides {
-  /** BCP47 tag, e.g. "en-NG". */
-  locale?: string;
-  /** ISO 4217 code, e.g. "NGN". */
-  currency?: string;
+const numberFormatCache = new Map<string, Intl.NumberFormat>();
+const dateTimeFormatCache = new Map<string, Intl.DateTimeFormat>();
+
+export function clearFormatterCache(): void {
+  numberFormatCache.clear();
+  dateTimeFormatCache.clear();
 }
 
-function resolveLocale(overrides?: FormatOverrides): string {
-  return normalizeDisplayLocale(overrides?.locale) ?? getDisplayLocale();
+subscribeToLocaleChange(() => {
+  clearFormatterCache();
+});
+
+function buildCacheKey(
+  locale: string,
+  options?: Record<string, unknown>,
+): string {
+  if (!options) {
+    return locale;
+  }
+
+  const entries = Object.entries(options)
+    .filter(([, value]) => value !== undefined)
+    .sort(([a], [b]) => a.localeCompare(b));
+
+  if (entries.length === 0) {
+    return locale;
+  }
+
+  return `${locale}|${JSON.stringify(entries)}`;
 }
 
-function resolveCurrency(overrides?: FormatOverrides): string {
-  return normalizeDisplayCurrency(overrides?.currency) ?? getDisplayCurrency();
+function getCachedNumberFormat(
+  options?: Intl.NumberFormatOptions,
+): Intl.NumberFormat {
+  const locale = getActiveIntlLocale();
+  const key = buildCacheKey(
+    locale,
+    options as Record<string, unknown> | undefined,
+  );
+  let formatter = numberFormatCache.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, options);
+    numberFormatCache.set(key, formatter);
+  }
+  return formatter;
 }
 
-function getCurrencyFormatter(overrides?: FormatOverrides) {
-  return new Intl.NumberFormat(resolveLocale(overrides), {
-    style: "currency",
-    currency: resolveCurrency(overrides),
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+function getCachedDateTimeFormat(
+  options?: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat {
+  const locale = getActiveIntlLocale();
+  const key = buildCacheKey(
+    locale,
+    options as Record<string, unknown> | undefined,
+  );
+  let formatter = dateTimeFormatCache.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, options);
+    dateTimeFormatCache.set(key, formatter);
+  }
+  return formatter;
+}
+
+const CURRENCY_OPTIONS: Intl.NumberFormatOptions = {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+};
+
+const PERCENT_OPTIONS: Intl.NumberFormatOptions = {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+};
+
+// Spec (Issue 468): 2–4 dp for APY.
+const APY_OPTIONS: Intl.NumberFormatOptions = {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 4,
+};
+
+const PRECISE_CURRENCY_OPTIONS: Intl.NumberFormatOptions = {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 8,
+};
+
+const COMPACT_CURRENCY_OPTIONS: Intl.NumberFormatOptions = {
+  style: "currency",
+  currency: "USD",
+  notation: "compact",
+  maximumFractionDigits: 1,
+};
+
+const TIMESTAMP_OPTIONS: Intl.DateTimeFormatOptions = {
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+};
+
+function getCurrencyFormatter() {
+  return getCachedNumberFormat(CURRENCY_OPTIONS);
 }
 
 function getPercentFormatter() {
-  return new Intl.NumberFormat(getDisplayLocale(), {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
+  return getCachedNumberFormat(PERCENT_OPTIONS);
 }
 
 function getApyFormatter() {
-  // Spec (Issue 468): 2–4 dp for APY.
-  return new Intl.NumberFormat(getDisplayLocale(), {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 4,
-  });
+  return getCachedNumberFormat(APY_OPTIONS);
 }
 
-function getPreciseCurrencyFormatter(overrides?: FormatOverrides) {
-  return new Intl.NumberFormat(resolveLocale(overrides), {
-    style: "currency",
-    currency: resolveCurrency(overrides),
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 8,
-  });
+function getPreciseCurrencyFormatter() {
+  return getCachedNumberFormat(PRECISE_CURRENCY_OPTIONS);
 }
 
 function getTimestampFormatter() {
-  // The year is included so records from a previous year do not look recent
-  // in transaction history, audit trails and receipts.
-  return new Intl.DateTimeFormat(getDisplayLocale(), {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  return getCachedDateTimeFormat(TIMESTAMP_OPTIONS);
 }
 
 export function formatCurrency(value: number, overrides?: FormatOverrides): string {
@@ -147,13 +203,8 @@ export function formatApyRange(min: number, max: number): string {
 /**
  * Compact currency for dense widgets (e.g. $12.3K). Locale-aware.
  */
-export function formatCompactCurrency(value: number, overrides?: FormatOverrides): string {
-  return new Intl.NumberFormat(resolveLocale(overrides), {
-    style: "currency",
-    currency: resolveCurrency(overrides),
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(value);
+export function formatCompactCurrency(value: number): string {
+  return getCachedNumberFormat(COMPACT_CURRENCY_OPTIONS).format(value);
 }
 
 export function formatTimestamp(value: string): string {
@@ -166,7 +217,7 @@ export function formatSyncLabel(value: string): string {
 }
 
 function getDateFormatter(options?: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat(getDisplayLocale(), {
+  return getCachedDateTimeFormat({
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -175,9 +226,7 @@ function getDateFormatter(options?: Intl.DateTimeFormatOptions) {
 }
 
 function getNumberFormatter(options?: Intl.NumberFormatOptions) {
-  return new Intl.NumberFormat(getDisplayLocale(), {
-    ...options,
-  });
+  return getCachedNumberFormat(options);
 }
 
 export function formatDate(value: string | Date, options?: Intl.DateTimeFormatOptions): string {
