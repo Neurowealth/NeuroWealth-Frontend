@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "set TZ=UTC && node --import tsx --test \"src/**/*.test.{ts,tsx}\"",
+    "test": "TZ=UTC node --import tsx --test \"src/**/*.test.{ts,tsx}\"",
     "test:e2e": "playwright test",
     "qa:visual-baseline": "node scripts/capture-visual-baselines.mjs",
     "lint": "next lint",
@@ -31,7 +31,7 @@
     "next": "14.2.35",
     "react": "^18",
     "react-dom": "^18",
-    "recharts": "^3.8.1",
+    "recharts": "^3.11.1",
     "tailwind-merge": "^2.2.1",
     "zod": "^3.25.76"
   },
