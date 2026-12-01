@@ -11,6 +11,10 @@ import React, {
 } from "react";
 import { AppLocale, dictionaries, localeToIntl } from "@/lib/i18n/messages";
 import { setActiveLocale } from "@/lib/i18n/locale-state";
+import {
+  applyStoredDisplayPreferences,
+  subscribeDisplayPreferences,
+} from "@/lib/i18n/display-preferences";
 import { STORAGE_KEYS } from "@/lib/storage-keys";
 
 /**
@@ -50,17 +54,35 @@ export function normalizeLocale(
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<AppLocale>("en");
+  // Bumped when the saved display locale/currency changes so consumers of this
+  // context re-render and the shared formatters are called again (#1278).
+  const [displayVersion, setDisplayVersion] = useState(0);
+
+  useEffect(() => {
+    const unsubscribe = subscribeDisplayPreferences(() =>
+      setDisplayVersion((version) => version + 1),
+    );
+    applyStoredDisplayPreferences();
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+    let stored: string | null = null;
+    try {
+      stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+    } catch {
+      // Storage unavailable (e.g. privacy mode or quota-blocked browser);
+      // fall back to navigator.language or default "en" in memory.
+    }
+
     if (stored && isSupportedLocale(stored)) {
       setLocaleState(stored);
       return;
     }
 
-    const browserLanguage = window.navigator.language.toLowerCase();
+    const browserLanguage = window.navigator?.language?.toLowerCase() ?? "";
     if (browserLanguage.startsWith("fr")) {
       setLocaleState("fr");
     }
@@ -75,7 +97,27 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       document.documentElement.lang = localeToIntl[locale];
     }
 
-    window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+    try {
+      window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+    } catch {
+      // Skip persistence when storage is unavailable.
+    }
+  }, [locale]);
+
+  // Cross-tab sync: when another tab changes the locale, apply it here.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key !== LOCALE_STORAGE_KEY) return;
+      if (e.newValue === null) return;
+      if (isSupportedLocale(e.newValue) && e.newValue !== locale) {
+        setLocaleState(e.newValue);
+      }
+    };
+
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
   }, [locale]);
 
   const setLocale = useCallback((nextLocale: AppLocale | string) => {
@@ -89,7 +131,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       setLocale,
       messages: dictionaries[locale],
     }),
-    [locale, setLocale],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale, setLocale, displayVersion],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

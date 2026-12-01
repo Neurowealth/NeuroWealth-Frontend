@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, type FormEvent, useRef } from "react";
+import { useState, useMemo, type FormEvent, useRef, useEffect } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { useI18n } from "@/contexts/I18nContext";
 import {
@@ -85,6 +85,22 @@ export default function SupportForm() {
   const [asyncValidationState, setAsyncValidationState] =
     useState<AsyncValidationState>({ transactionId: "idle" });
   const debouncedAsyncCheckRef = useRef(createDebouncedAsyncCheck(300));
+  // Ref mirror of errors.transactionId so handleSubmit can read the latest value
+  // synchronously (setErrors updater hasn't flushed by the time we check).
+  const transactionIdErrorRef = useRef<string | undefined>(undefined);
+  const isMountedRef = useRef(true);
+  const validationIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (validationIntervalRef.current) {
+        clearInterval(validationIntervalRef.current);
+        validationIntervalRef.current = null;
+      }
+    };
+  }, []);
 
   const validateSync = () => {
     const nextErrors: ValidationErrors<SupportField> = {
@@ -140,8 +156,10 @@ export default function SupportForm() {
 
     setAsyncValidationState({ transactionId: "done" });
     if (error) {
+      transactionIdErrorRef.current = error;
       setErrors((current) => ({ ...current, transactionId: error }));
     } else {
+      transactionIdErrorRef.current = undefined;
       setErrors((current) => ({ ...current, transactionId: undefined }));
     }
   };
@@ -161,25 +179,36 @@ export default function SupportForm() {
     if (asyncValidationState.transactionId === "validating") {
       await new Promise((resolve) => {
         const checkInterval = setInterval(() => {
+          if (!isMountedRef.current) {
+            clearInterval(checkInterval);
+            if (validationIntervalRef.current === checkInterval) {
+              validationIntervalRef.current = null;
+            }
+            return;
+          }
           setAsyncValidationState((current) => {
             if (current.transactionId !== "validating") {
               clearInterval(checkInterval);
+              if (validationIntervalRef.current === checkInterval) {
+                validationIntervalRef.current = null;
+              }
               resolve(null);
             }
             return current;
           });
         }, 50);
+        validationIntervalRef.current = checkInterval;
       });
     }
 
+    if (!isMountedRef.current) {
+      return;
+    }
+
     // Check if there are any async validation errors
-    setErrors((current) => {
-      if (current.transactionId) {
-        setSubmissionState({ status: "idle" });
-        return current;
-      }
-      return current;
-    });
+    if (transactionIdErrorRef.current) {
+      return;
+    }
 
     setSubmissionState({ status: "submitting" });
 
@@ -228,6 +257,7 @@ export default function SupportForm() {
 
     // Trigger async validation for transaction ID
     if (field === "transactionId") {
+      transactionIdErrorRef.current = undefined;
       validateTransactionIdAsync(value);
     }
   };
