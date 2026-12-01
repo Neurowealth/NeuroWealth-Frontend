@@ -200,7 +200,7 @@ function restoreEnv(key: string, value: string | undefined) {
 test("GET /api/strategy returns 502 BACKEND_ERROR when backend returns non-OK response", async () => {
   const originalEnv = process.env.NEUROWEALTH_API_BASE_URL;
   const originalFetch = globalThis.fetch;
-  process.env.NEUROWEALTH_API_BASE_URL = "http://mock-api.local";
+  process.env.NEUROWEALTH_API_BASE_URL = "https://mock-api.local";
 
   try {
     globalThis.fetch = async () => {
@@ -226,7 +226,7 @@ test("GET /api/strategy returns 502 BACKEND_ERROR when backend returns non-OK re
 test("GET /api/strategy returns 200 with fallback to cookie when backend fetch throws exception", async () => {
   const originalEnv = process.env.NEUROWEALTH_API_BASE_URL;
   const originalFetch = globalThis.fetch;
-  process.env.NEUROWEALTH_API_BASE_URL = "http://mock-api.local";
+  process.env.NEUROWEALTH_API_BASE_URL = "https://mock-api.local";
 
   try {
     globalThis.fetch = async () => {
@@ -250,7 +250,7 @@ test("GET /api/strategy returns 200 with fallback to cookie when backend fetch t
 test("PUT /api/strategy maps a non-OK backend response to the error envelope", async () => {
   const originalEnv = process.env.NEUROWEALTH_API_BASE_URL;
   const originalFetch = globalThis.fetch;
-  process.env.NEUROWEALTH_API_BASE_URL = "http://mock-api.local";
+  process.env.NEUROWEALTH_API_BASE_URL = "https://mock-api.local";
 
   try {
     globalThis.fetch = async () => {
@@ -410,7 +410,7 @@ test("PUT /api/strategy unwraps a wrapped backend success envelope", async () =>
 test("PUT /api/strategy returns 503 BACKEND_ERROR when backend fetch throws network exception", async () => {
   const originalEnv = process.env.NEUROWEALTH_API_BASE_URL;
   const originalFetch = globalThis.fetch;
-  process.env.NEUROWEALTH_API_BASE_URL = "http://mock-api.local";
+  process.env.NEUROWEALTH_API_BASE_URL = "https://mock-api.local";
 
   try {
     globalThis.fetch = async () => {
