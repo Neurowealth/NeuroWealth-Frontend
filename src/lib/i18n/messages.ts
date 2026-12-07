@@ -763,6 +763,8 @@ export interface AppMessages {
       details: string;
     };
     noEvents: string;
+    loadError: string;
+    retry: string;
     notAvailable: string;
     expandDetails: string;
     collapseDetails: string;
@@ -784,6 +786,7 @@ export interface AppMessages {
     page: string;
     goTo: string;
     jumpToPage: string;
+    itemsCount: string;
     resultRange: string;
   };
   profile: {
@@ -1102,6 +1105,7 @@ export interface AppMessages {
     searchAriaLabel: string;
   };
   notifications: {
+    unreadLabel: string;
     title: string;
     preferencesTitle: string;
     empty: string;
@@ -1160,6 +1164,7 @@ export interface AppMessages {
       connectFailedFallback: string;
       disconnectFailedFallback: string;
       modalMessage: string;
+      unavailable: string;
     };
   };
 }
@@ -2047,6 +2052,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         details: "Details",
       },
       noEvents: "No events found",
+      loadError: "Failed to load audit events. Please try again.",
+      retry: "Retry",
       notAvailable: "N/A",
       expandDetails: "Expand details",
       collapseDetails: "Collapse details",
@@ -2068,6 +2075,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       page: "Page {page}",
       goTo: "Go to",
       jumpToPage: "Jump to page",
+      itemsCount: "{count} items",
       resultRange: "{start}–{end} of {total}",
     },
     profile: {
@@ -2581,6 +2589,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       searchAriaLabel: "Search routes and actions",
     },
     notifications: {
+      unreadLabel: "Unread",
       title: "Notifications",
       preferencesTitle: "Preferences",
       empty: "No notifications yet.",
@@ -2642,6 +2651,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         disconnectFailedFallback: "Failed to disconnect wallet",
         modalMessage:
           "🧠 Connect your Stellar wallet to access NeuroWealth's AI-powered investment strategies and portfolio management tools.",
+        unavailable: "Connecting a wallet is not available on this page. Open the dashboard to connect.",
       },
     },
   },
@@ -3524,6 +3534,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         details: "Détails",
       },
       noEvents: "Aucun événement trouvé",
+      loadError: "Impossible de charger les événements d'audit. Veuillez réessayer.",
+      retry: "Réessayer",
       notAvailable: "N/D",
       expandDetails: "Afficher les détails",
       collapseDetails: "Masquer les détails",
@@ -3545,6 +3557,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       page: "Page {page}",
       goTo: "Aller à",
       jumpToPage: "Aller à la page",
+      itemsCount: "{count} éléments",
       resultRange: "{start}–{end} sur {total}",
     },
     profile: {
@@ -4058,6 +4071,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       searchAriaLabel: "Rechercher des pages et des actions",
     },
     notifications: {
+      unreadLabel: "Non lue",
       title: "Notifications",
       preferencesTitle: "Préférences",
       empty: "Aucune notification pour le moment.",
@@ -4119,6 +4133,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         disconnectFailedFallback: "Impossible de déconnecter le portefeuille",
         modalMessage:
           "🧠 Connectez votre portefeuille Stellar pour accéder aux stratégies d'investissement et aux outils de gestion de portefeuille de NeuroWealth propulsés par l'IA.",
+        unavailable: "Connecting a wallet is not available on this page. Open the dashboard to connect.",
       },
     },
   },

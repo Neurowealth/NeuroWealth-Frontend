@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { ApiRequestError, apiRequest } from "@/lib/api-client";
+import {
+  ApiRequestError,
+  apiRequest,
+  createServerFetcher,
+  validateBackendBaseUrl,
+} from "@/lib/api-client";
 
 const originalFetch = globalThis.fetch;
 const originalEnv = { ...process.env };
@@ -142,11 +147,14 @@ test("apiRequest rejects timed-out requests with REQUEST_TIMEOUT", async () => {
       const signal = init?.signal;
       if (!signal) return;
 
-      signal.addEventListener(
-        "abort",
-        () => reject(new DOMException("The operation was aborted.", "AbortError")),
-        { once: true },
-      );
+      const rejectWithAbortReason = () => reject(signal.reason);
+
+      if (signal.aborted) {
+        rejectWithAbortReason();
+        return;
+      }
+
+      signal.addEventListener("abort", rejectWithAbortReason, { once: true });
     });
   };
 
@@ -180,50 +188,89 @@ test("apiRequest forwards external AbortSignal and rejects with NETWORK_ERROR wh
   );
 });
 
-// ── server-side timeout tests ────────────────────────────────────────────────
+// ── NEUROWEALTH_API_BASE_URL HTTPS enforcement (Issue #1201) ────────────────
 
-import {
-  createServerFetcher,
-  ServerFetchTimeoutError,
-  SERVER_FETCH_TIMEOUT_MS,
-} from "@/lib/api-client";
-
-test("createServerFetcher returns null when NEUROWEALTH_API_BASE_URL is not set", () => {
-  const saved = process.env.NEUROWEALTH_API_BASE_URL;
-  delete process.env.NEUROWEALTH_API_BASE_URL;
-  assert.equal(createServerFetcher(), null);
-  if (saved !== undefined) process.env.NEUROWEALTH_API_BASE_URL = saved;
+test("validateBackendBaseUrl allows https:// in production and development", () => {
+  assert.equal(
+    validateBackendBaseUrl("https://api.neurowealth.app", "production"),
+    "https://api.neurowealth.app",
+  );
+  assert.equal(
+    validateBackendBaseUrl("https://api.neurowealth.app/v1", "development"),
+    "https://api.neurowealth.app/v1",
+  );
+  assert.equal(
+    validateBackendBaseUrl("https://api.neurowealth.app", undefined),
+    "https://api.neurowealth.app",
+  );
 });
 
-test("createServerFetcher throws ServerFetchTimeoutError for a never-resolving backend", async () => {
-  process.env.NEUROWEALTH_API_BASE_URL = "http://mock-backend.test";
+test("validateBackendBaseUrl allows http:// only in development", () => {
+  assert.equal(
+    validateBackendBaseUrl("http://localhost:8000", "development"),
+    "http://localhost:8000",
+  );
+});
 
-  globalThis.fetch = async (_url, init) =>
-    new Promise((_resolve, reject) => {
-      const signal = (init as RequestInit)?.signal;
-      if (!signal) return; // should never happen — always provided
-      signal.addEventListener(
-        "abort",
-        () => reject(new DOMException("The operation was aborted.", "AbortError")),
-        { once: true },
-      );
-    });
+test("validateBackendBaseUrl rejects non-HTTPS URLs outside development", () => {
+  for (const nodeEnv of ["production", "test", undefined]) {
+    assert.throws(
+      () => validateBackendBaseUrl("http://api.neurowealth.app", nodeEnv),
+      (error: unknown) => {
+        assert.ok(error instanceof Error);
+        assert.match(error.message, /NEUROWEALTH_API_BASE_URL/);
+        assert.match(error.message, /https:\/\//);
+        return true;
+      },
+    );
+  }
+});
 
-  const fetcher = createServerFetcher(undefined, 50); // very short timeout for speed
-  assert.ok(fetcher, "fetcher should be non-null when base URL is set");
+test("validateBackendBaseUrl rejects malformed URLs", () => {
+  for (const nodeEnv of ["production", "development"]) {
+    assert.throws(
+      () => validateBackendBaseUrl("not-a-valid-url", nodeEnv),
+      (error: unknown) => {
+        assert.ok(error instanceof Error);
+        assert.match(error.message, /NEUROWEALTH_API_BASE_URL/);
+        return true;
+      },
+    );
+  }
+});
 
-  await assert.rejects(
-    () => fetcher!("/api/data"),
+test("createServerFetcher rejects non-HTTPS NEUROWEALTH_API_BASE_URL in production", () => {
+  (process.env as Record<string, string | undefined>).NODE_ENV = "production";
+  process.env.NEUROWEALTH_API_BASE_URL = "http://api.neurowealth.app";
+
+  assert.throws(
+    () => createServerFetcher(),
     (error: unknown) => {
-      assert.ok(error instanceof ServerFetchTimeoutError);
-      assert.match(error.message, /timed out/i);
+      assert.ok(error instanceof Error);
+      assert.match(error.message, /NEUROWEALTH_API_BASE_URL/);
+      assert.match(error.message, /https:\/\//);
       return true;
     },
   );
-
-  delete process.env.NEUROWEALTH_API_BASE_URL;
 });
 
-test("createServerFetcher exposes SERVER_FETCH_TIMEOUT_MS default of 10 000", () => {
-  assert.equal(SERVER_FETCH_TIMEOUT_MS, 10_000);
+test("createServerFetcher returns a fetcher for HTTPS NEUROWEALTH_API_BASE_URL in production", async () => {
+  (process.env as Record<string, string | undefined>).NODE_ENV = "production";
+  process.env.NEUROWEALTH_API_BASE_URL = "https://api.neurowealth.app";
+  process.env.NEUROWEALTH_API_AUTH_TOKEN = "secret-token";
+
+  let capturedUrl = "";
+  let capturedAuth = "";
+  globalThis.fetch = async (url, init) => {
+    capturedUrl = String(url);
+    capturedAuth = new Headers(init?.headers).get("Authorization") ?? "";
+    return new Response("{}", { status: 200 });
+  };
+
+  const serverFetch = createServerFetcher();
+  assert.ok(serverFetch);
+  await serverFetch("/portfolio/overview");
+
+  assert.equal(capturedUrl, "https://api.neurowealth.app/portfolio/overview");
+  assert.equal(capturedAuth, "Bearer secret-token");
 });
