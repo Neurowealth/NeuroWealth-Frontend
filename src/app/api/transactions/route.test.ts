@@ -72,6 +72,25 @@ test("POST /api/transactions returns 401 when unauthenticated", async () => {
   assert.equal(body.error.code, "UNAUTHORIZED");
 });
 
+test("POST /api/transactions returns 415 for non-JSON content type", async () => {
+  const req = new NextRequest("http://localhost:3000/api/transactions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "text/plain",
+      Cookie: `nw_session=${VALID_SESSION_COOKIE}`,
+      Origin: "http://localhost:3000",
+      Host: "localhost:3000",
+    },
+    body: JSON.stringify(validDeposit),
+  });
+  const res = await POST(req);
+  const body = await res.json();
+
+  assert.equal(res.status, HTTP_STATUS.UNSUPPORTED_MEDIA_TYPE);
+  assert.equal(body.success, false);
+  assert.equal(body.error.code, ERROR_CODE.UNSUPPORTED_MEDIA_TYPE);
+});
+
 test("POST /api/transactions rejects an unknown scenario in development", async (t) => {
   const originalEnv = process.env.NODE_ENV;
   t.after(() => {
@@ -99,8 +118,8 @@ test("POST /api/transactions ignores an unknown scenario in production", async (
   Object.assign(process.env, { NODE_ENV: "production" });
 
   const res = await POST(makePostRequest(validDeposit, "bogus"));
-
   assert.equal(res.status, 200);
+  assert.equal((await res.json()).success, true);
   assert.equal((await res.json()).success, true);
 });
 

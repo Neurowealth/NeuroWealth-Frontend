@@ -11,7 +11,6 @@ import {
   readJsonBody,
   successResponse,
 } from "@/lib/api-response";
-<<<<<<< HEAD
 import {
   strategyPreferencePayloadSchema,
   strategyKindSchema,
