@@ -1019,6 +1019,10 @@ export interface AppMessages {
       infoDescription: string;
       continueButton: string;
       savingButton: string;
+      saveErrorTitle: string;
+      saveErrorDescription: string;
+      saveErrorRetry: string;
+      saveErrorContinue: string;
       skipButton: string;
       footerPrompt: string;
       quizLink: string;
@@ -2498,6 +2502,10 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         infoDescription: "Your chosen strategy will determine how your funds are allocated across different assets. You can adjust your strategy or switch to a different one at any time from your dashboard.",
         continueButton: "Continue with Strategy",
         savingButton: "Saving...",
+        saveErrorTitle: "Could not save your strategy preference.",
+        saveErrorDescription: "Your browser blocked local storage. You can try again or continue to the next step — your selection is kept for this session.",
+        saveErrorRetry: "Try again",
+        saveErrorContinue: "Continue anyway",
         skipButton: "Decide Later",
         footerPrompt: "Not sure which strategy to choose?",
         quizLink: "Take our risk assessment quiz",
@@ -3980,6 +3988,10 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         infoDescription: "La stratégie choisie déterminera la répartition de vos fonds entre différents actifs. Vous pouvez ajuster ou changer de stratégie à tout moment depuis votre tableau de bord.",
         continueButton: "Continuer avec la stratégie",
         savingButton: "Enregistrement...",
+        saveErrorTitle: "Impossible d'enregistrer votre préférence de stratégie.",
+        saveErrorDescription: "Votre navigateur a bloqué le stockage local. Vous pouvez réessayer ou passer à l'étape suivante — votre sélection est conservée pour cette session.",
+        saveErrorRetry: "Réessayer",
+        saveErrorContinue: "Continuer quand même",
         skipButton: "Décider plus tard",
         footerPrompt: "Vous hésitez sur la stratégie à choisir ?",
         quizLink: "Passez notre quiz d'évaluation du risque",

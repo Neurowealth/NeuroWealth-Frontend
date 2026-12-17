@@ -77,7 +77,7 @@ const nextConfig = {
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' blob: data: https:",
               "font-src 'self' data:",
-              "connect-src 'self' https://api.neurowealth.io https://*.stellar.org https://*.futurenet.stellar.org",
+              "connect-src 'self' https://*.stellar.org https://*.futurenet.stellar.org",
               "frame-src 'none'",
               "object-src 'none'",
               "base-uri 'self'",

@@ -178,9 +178,9 @@ export default function TimePicker({
           height: 36,
           padding: "0 12px",
           borderRadius: 8,
-          border: `0.5px solid ${open ? "#6366f1" : "#374151"}`,
+          border: `0.5px solid ${open ? "var(--dt-accent)" : "var(--dt-border)"}`,
           background: "transparent",
-          color: value ? "#e5e7eb" : "#6b7280",
+          color: value ? "var(--dt-text)" : "var(--dt-text-faint)",
           fontSize: 13,
           fontFamily: "inherit",
           cursor: disabled ? "default" : "pointer",
@@ -188,7 +188,7 @@ export default function TimePicker({
           minWidth: 140,
           opacity: disabled ? 0.5 : 1,
         }}
-        onFocus={(e) => (e.currentTarget.style.boxShadow = "0 0 0 2px #6366f1")}
+        onFocus={(e) => (e.currentTarget.style.boxShadow = "0 0 0 2px var(--dt-accent)")}
         onBlur={(e) => (e.currentTarget.style.boxShadow = "none")}
       >
         <ClockIcon />
@@ -207,12 +207,12 @@ export default function TimePicker({
             position: "absolute",
             top: "calc(100% + 6px)",
             left: 0,
-            background: "#111827",
-            border: "0.5px solid #374151",
+            background: "var(--dt-surface)",
+            border: "0.5px solid var(--dt-border)",
             borderRadius: 10,
             width: 160,
             overflow: "hidden",
-            boxShadow: "0 4px 24px rgba(0,0,0,0.4)",
+            boxShadow: "0 4px 24px var(--dt-shadow)",
           }}
         >
           {/* Search/filter */}
@@ -235,16 +235,16 @@ export default function TimePicker({
                 width: "100%",
                 height: 30,
                 borderRadius: 6,
-                border: "0.5px solid #374151",
-                background: "#1f2937",
-                color: "#e5e7eb",
+                border: "0.5px solid var(--dt-border)",
+                background: "var(--dt-hover)",
+                color: "var(--dt-text)",
                 fontSize: 12,
                 fontFamily: "inherit",
                 padding: "0 8px",
                 outline: "none",
               }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = "#6366f1")}
-              onBlur={(e) => (e.currentTarget.style.borderColor = "#374151")}
+              onFocus={(e) => (e.currentTarget.style.borderColor = "var(--dt-accent)")}
+              onBlur={(e) => (e.currentTarget.style.borderColor = "var(--dt-border)")}
             />
           </div>
 
@@ -267,7 +267,7 @@ export default function TimePicker({
                 style={{
                   padding: "8px 10px",
                   fontSize: 12,
-                  color: "#6b7280",
+                  color: "var(--dt-text-faint)",
                   textAlign: "center",
                 }}
               >
@@ -297,13 +297,13 @@ export default function TimePicker({
                     cursor: "pointer",
                     borderRadius: 6,
                     background: isSelected
-                      ? "#6366f1"
+                      ? "var(--dt-accent)"
                       : isActive
-                        ? "#1f2937"
+                        ? "var(--dt-hover)"
                         : "transparent",
-                    color: isSelected ? "#fff" : "#d1d5db",
+                    color: isSelected ? "var(--dt-on-accent)" : "var(--dt-text-soft)",
                     outline:
-                      isActive && !isSelected ? "1px solid #6366f1" : "none",
+                      isActive && !isSelected ? "1px solid var(--dt-accent)" : "none",
                     outlineOffset: -1,
                     transition: "background 0.1s",
                   }}
@@ -317,7 +317,7 @@ export default function TimePicker({
           {/* Clear */}
           {value && (
             <div
-              style={{ borderTop: "0.5px solid #1f2937", padding: "6px 8px" }}
+              style={{ borderTop: "0.5px solid var(--dt-hover)", padding: "6px 8px" }}
             >
               <button
                 onClick={() => {
@@ -329,7 +329,7 @@ export default function TimePicker({
                   border: "none",
                   cursor: "pointer",
                   fontSize: 12,
-                  color: "#6b7280",
+                  color: "var(--dt-text-faint)",
                   fontFamily: "inherit",
                 }}
               >
