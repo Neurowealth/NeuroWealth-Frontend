@@ -1020,6 +1020,10 @@ export interface AppMessages {
       continueButton: string;
       savingButton: string;
       skipButton: string;
+      storageErrorTitle: string;
+      storageErrorDescription: string;
+      storageErrorRetry: string;
+      storageErrorContinue: string;
       footerPrompt: string;
       quizLink: string;
       strategies: {
@@ -2499,6 +2503,11 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         continueButton: "Continue with Strategy",
         savingButton: "Saving...",
         skipButton: "Decide Later",
+        storageErrorTitle: "Could not save your strategy preference.",
+        storageErrorDescription:
+          "Your browser blocked local storage. You can try again or continue to the next step — your selection is kept for this session.",
+        storageErrorRetry: "Try again",
+        storageErrorContinue: "Continue anyway",
         footerPrompt: "Not sure which strategy to choose?",
         quizLink: "Take our risk assessment quiz",
         strategies: {
@@ -3981,6 +3990,11 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         continueButton: "Continuer avec la stratégie",
         savingButton: "Enregistrement...",
         skipButton: "Décider plus tard",
+        storageErrorTitle: "Impossible d'enregistrer votre préférence de stratégie.",
+        storageErrorDescription:
+          "Votre navigateur a bloqué le stockage local. Vous pouvez réessayer ou continuer à l'étape suivante — votre sélection est conservée pour cette session.",
+        storageErrorRetry: "Réessayer",
+        storageErrorContinue: "Continuer quand même",
         footerPrompt: "Vous hésitez sur la stratégie à choisir ?",
         quizLink: "Passez notre quiz d'évaluation du risque",
         strategies: {
