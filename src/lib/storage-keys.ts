@@ -38,6 +38,9 @@ export const STORAGE_KEYS = {
   ONBOARDING_USER_STRATEGY: "user-strategy",
   ONBOARDING_FIRST_DEPOSIT: "first-deposit",
 
+  // Recurring deposit schedules
+  RECURRING_DEPOSITS: "nw_recurring_deposits",
+
   // Stellar wallet connection (WalletProvider)
   WALLET_CONNECTED: "nw_wallet_connected",
   WALLET_PUBLIC_KEY: "nw_wallet_public_key",
