@@ -54,7 +54,7 @@ export function StrategyPerformanceChart({ strategies }: { strategies: StrategyC
       </div>
       <div className="rounded-xl border border-slate-200 p-4 dark:border-white/8">
         <LineChart
-          data={data}
+          data={data.map((point) => ({ ...point, value: point.balanced }))}
           showLegend
           aria-label={t.title}
           series={strategies.map((s) => ({ dataKey: s.kind, name: s.title, ...LINES[s.kind] }))}

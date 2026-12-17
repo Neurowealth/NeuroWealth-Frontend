@@ -1,0 +1,20 @@
+.0286397Z ##[error]src/app/api/portfolio/route.test.ts(198,13): error TS2339: Property 'ServerFetchTimeoutError' does not exist on type 'typeof import("/home/runner/work/NeuroWealth-Frontend/
+.0296905Z ##[error]src/app/api/portfolio/route.ts(16,31): error TS2724: '"@/lib/api-client"' has no exported member named 'ServerFetchTimeoutError'. Did you mean 'ServerFetchTimeoutResult'?
+.0300085Z ##[error]src/app/api/strategy/route.ts(20,31): error TS2724: '"@/lib/api-client"' has no exported member named 'ServerFetchTimeoutError'. Did you mean 'ServerFetchTimeoutResult'?
+.0302913Z ##[error]src/app/api/transactions/route.ts(25,31): error TS2724: '"@/lib/api-client"' has no exported member named 'ServerFetchTimeoutError'. Did you mean 'ServerFetchTimeoutResult'
+.0309477Z ##[error]src/components/transactions/hooks/useTransactionFlow.locale.test.ts(63,9): error TS2739: Type '{ validation: { enterAmount: string; connectFunding: string; withdrawAvailabl
+.0313386Z ##[error]src/features/landing/HeroActions.integration.test.tsx(72,21): error TS2352: Conversion of type '() => Promise<void>' to type 'Mock<Function>' may be a mistake because neith
+.0315869Z ##[error]src/lib/api-client.ts(418,21): error TS2304: Cannot find name 'ServerFetchTimeoutError'.
+.0318845Z ##[error]src/lib/backend-response.ts(282,7): error TS2741: Property 'UNSUPPORTED_MEDIA_TYPE' is missing in type '{ VALIDATION_ERROR: string; UNAUTHORIZED: string; FORBIDDEN: string;
+.0320564Z ##[error]src/lib/formatters.test.ts(16,3): error TS2300: Duplicate identifier 'formatNumber'.
+.0321550Z ##[error]src/lib/formatters.test.ts(24,10): error TS2300: Duplicate identifier 'formatNumber'.
+.0322580Z ##[error]src/lib/formatters.ts(130,59): error TS2304: Cannot find name 'FormatOverrides'.
+.0323556Z ##[error]src/lib/formatters.ts(131,31): error TS2554: Expected 0 arguments, but got 1.
+.0324502Z ##[error]src/lib/formatters.ts(134,65): error TS2304: Cannot find name 'FormatOverrides'.
+.0325657Z ##[error]src/lib/formatters.ts(135,46): error TS2554: Expected 0 arguments, but got 1.
+.0326616Z ##[error]src/lib/formatters.ts(184,66): error TS2304: Cannot find name 'FormatOverrides'.
+.0327743Z ##[error]src/lib/formatters.ts(185,38): error TS2554: Expected 0 arguments, but got 1.
+.0328980Z ##[error]src/lib/portfolio.test.ts(3,43): error TS5097: An import path can only end with a '.ts' extension when 'allowImportingTsExtensions' is enabled.
+.0330637Z ##[error]src/lib/rate-limit.test.ts(3,53): error TS5097: An import path can only end with a '.ts' extension when 'allowImportingTsExtensions' is enabled.
+.0334626Z ##[error]src/lib/transactions.quote.test.ts(17,53): error TS2345: Argument of type '{ context: { withdrawFunds: string; withdrawIntro: string; reviewWithdrawal: string; confirmWithd
+.0340857Z ##[error]src/lib/validation/api.test.ts(3,36): error TS5097: An import path can only end with a '.ts' extension when 'allowImportingTsExtensions' is enabled.
