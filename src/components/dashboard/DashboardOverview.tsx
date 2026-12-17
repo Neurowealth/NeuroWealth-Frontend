@@ -18,7 +18,7 @@ import { FormattedCurrency, FormattedPercent } from "@/components/ui/FormattedVa
 import { useI18n } from "@/contexts/I18nContext";
 
 // ── Placeholder / mock data ───────────────────────────────────────────────────
-// Replace with real API calls (Issue 10) once the backend is wired.
+// Replace with real API calls once the backend is wired.
 
 const MOCK_SUMMARY: PortfolioSummary | null = null; // set to null for empty state demo
 const MOCK_TRANSACTIONS: Transaction[] = [];
@@ -213,7 +213,7 @@ export default function DashboardOverview() {
           </button>
         </div>
         <p className="mt-2 text-xs text-text-muted">
-          {t?.connectWalletPrompt ?? "Connect your Freighter wallet to deposit funds. (Issue 9)"}
+          {t?.connectWalletPrompt ?? "Connect your Freighter wallet to deposit funds."}
         </p>
       </section>
 
