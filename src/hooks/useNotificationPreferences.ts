@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { NotificationPreferences, DEFAULT_PREFERENCES } from "@/lib/mock-preferences";
+import { NotificationPreferences, DEFAULT_PREFERENCES, type ApyAlertPreference } from "@/lib/mock-preferences";
 import { STORAGE_KEYS } from "@/lib/storage-keys";
 import { useStorageSync } from "@/hooks/useStorageSync";
 
@@ -78,9 +78,21 @@ export function useNotificationPreferences() {
     });
   };
 
+  const updateApyAlert = (apyAlert: ApyAlertPreference) => {
+    setPreferences((current) => {
+      const updated = { ...current, apyAlert };
+      localStorage.setItem(
+        NOTIFICATION_PREFERENCES_STORAGE_KEY,
+        JSON.stringify(updated),
+      );
+      return updated;
+    });
+  };
+
   return {
     preferences,
     loading,
     updatePreference,
+    updateApyAlert,
   };
 }

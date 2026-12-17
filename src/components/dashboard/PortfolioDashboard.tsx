@@ -22,6 +22,9 @@ import {
 import { apiRequest } from "@/lib/api-client";
 import { useSandbox, ScenarioType } from "@/contexts/SandboxContext";
 import { AllocationChart } from "./AllocationChart";
+import { buildApyAlert } from "@/lib/apy-alerts";
+import { pushNotification } from "@/hooks/useNotifications";
+import { useNotificationPreferences } from "@/hooks/useNotificationPreferences";
 import { useI18n } from "@/contexts/I18nContext";
 import { AppMessages } from "@/lib/i18n/messages";
 import {
@@ -144,6 +147,13 @@ export function PortfolioDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
+  const { preferences } = useNotificationPreferences();
+
+  useEffect(() => {
+    if (!portfolio || portfolio.source === "fallback") return;
+    const alert = buildApyAlert(portfolio.summary.apy, preferences);
+    if (alert) pushNotification(alert);
+  }, [portfolio, preferences]);
 
   const theme = getTheme(searchParams);
   const scenario = getScenario(
@@ -379,6 +389,7 @@ export function PortfolioDashboard() {
                           height={200}
                           innerRadius={60}
                           outerRadius={90}
+                          downloadName="portfolio-allocation"
                         />
 
                         <div className={styles.allocationList}>

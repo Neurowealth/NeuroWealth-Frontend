@@ -21,6 +21,13 @@ export interface NotificationPreferences {
     weeklyDigest: boolean;
     securityAlerts: boolean;
   };
+  /** Alert when the active strategy's APY drops below a percentage. */
+  apyAlert?: ApyAlertPreference;
+}
+
+export interface ApyAlertPreference {
+  enabled: boolean;
+  threshold: number;
 }
 
 export const DEFAULT_PREFERENCES: NotificationPreferences = {

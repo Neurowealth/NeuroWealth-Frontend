@@ -23,6 +23,19 @@ function persistNotifications(notifications: Notification[]) {
   }
 }
 
+/** Prepend a notification unless one with the same id is already stored. */
+export function pushNotification(notification: Notification) {
+  let current: Notification[] = MOCK_NOTIFICATIONS;
+  try {
+    const parsed = JSON.parse(localStorage.getItem(NOTIFICATION_STORAGE_KEY) ?? "null");
+    if (Array.isArray(parsed)) current = parsed.filter(isValidNotification);
+  } catch {
+    // Corrupted storage: start again from the defaults.
+  }
+  if (current.some((item) => item.id === notification.id)) return;
+  persistNotifications([notification, ...current]);
+}
+
 function isValidNotification(item: unknown): item is Notification {
   if (typeof item !== "object" || item === null) return false;
   const notification = item as Record<string, unknown>;

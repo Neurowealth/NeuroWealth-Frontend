@@ -23,6 +23,7 @@ interface DonutChartWrapperProps {
   showLegend?: boolean;
   formatter?: ChartTooltipFormatter;
   "aria-label"?: string;
+  downloadName?: string;
 }
 
 export const DonutChartWrapper = memo(function DonutChartWrapper({
@@ -33,11 +34,12 @@ export const DonutChartWrapper = memo(function DonutChartWrapper({
   showLegend = false,
   formatter,
   "aria-label": ariaLabel,
+  downloadName,
 }: DonutChartWrapperProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
-    <BaseChart height={height} aria-label={ariaLabel}>
+    <BaseChart height={height} aria-label={ariaLabel} downloadName={downloadName}>
       <PieChart>
         <Pie
           data={data}
