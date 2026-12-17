@@ -40,11 +40,10 @@ export default function FilterChips({ options, selected, onChange, className = "
     <div
       role="group"
       aria-label="Filter options"
-      className={className}
-      style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}
+      className={`flex flex-wrap items-center gap-1.5 ${className}`}
     >
       {/* Announces filter state changes to screen readers */}
-      <span role="status" aria-live="polite" aria-atomic="true" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)", whiteSpace: "nowrap" }}>
+      <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {activeLabel}
       </span>
       {options.map((opt) => {
@@ -55,55 +54,19 @@ export default function FilterChips({ options, selected, onChange, className = "
             role="checkbox"
             aria-checked={active}
             onClick={() => toggle(opt.id)}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 5,
-              minHeight: 36,
-              padding: "0 10px",
-              borderRadius: 20,
-              border: `0.5px solid ${active ? "#6366f1" : "#374151"}`,
-              background: active ? "rgba(99,102,241,0.12)" : "transparent",
-              color: active ? "#a5b4fc" : "#9ca3af",
-              fontSize: 13,
-              fontFamily: "inherit",
-              cursor: "pointer",
-              transition: "all 0.12s",
-              outline: "none",
-              whiteSpace: "nowrap",
-            }}
-            onFocus={(e) => (e.currentTarget.style.boxShadow = "0 0 0 2px #6366f1")}
-            onBlur={(e) => (e.currentTarget.style.boxShadow = "none")}
-            onMouseEnter={(e) => { if (!active) { e.currentTarget.style.borderColor = "#6b7280"; e.currentTarget.style.color = "#e5e7eb"; } }}
-            onMouseLeave={(e) => { if (!active) { e.currentTarget.style.borderColor = "#374151"; e.currentTarget.style.color = "#9ca3af"; } }}
+            className={`inline-flex min-h-9 cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-[20px] border-[0.5px] border-solid px-2.5 text-[13px] font-[inherit] outline-none transition-colors duration-100 focus-visible:ring-2 focus-visible:ring-[var(--dt-accent)] ${active ? "border-[var(--dt-accent)] bg-[var(--dt-accent-soft)] text-[var(--dt-accent-text)]" : "border-[var(--dt-border)] bg-transparent text-[var(--dt-text-muted)] hover:border-[var(--dt-text-faint)] hover:text-[var(--dt-text-strong)]"}`}
           >
             <span>{opt.label}</span>
             {opt.count !== undefined && (
-              <span style={{
-                position: "relative",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                minWidth: 18,
-                height: 18,
-                borderRadius: 9,
-                background: active ? "#6366f1" : "#1f2937",
-                color: active ? "#fff" : "#9ca3af",
-                fontSize: 11,
-                fontWeight: 500,
-                padding: "0 5px",
-                lineHeight: 1,
-                transition: "all 0.12s",
-              }}
-              >
+              <span className={`relative inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[9px] px-[5px] text-[11px] font-medium leading-none transition-colors duration-100 ${active ? "bg-[var(--dt-accent)] text-[var(--dt-on-accent)]" : "bg-[var(--dt-hover)] text-[var(--dt-text-muted)]"}`}>
                 <span aria-hidden="true">{opt.count > 999 ? "999+" : opt.count}</span>
-                <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)", whiteSpace: "nowrap" }}>
+                <span className="sr-only">
                   {pagination.itemsCount.replace("{count}", String(opt.count))}
                 </span>
               </span>
             )}
             {active && (
-              <span style={{ display: "inline-flex", alignItems: "center", marginLeft: 1, opacity: 0.7 }}>
+              <span className="ml-px inline-flex items-center opacity-70">
                 <XIcon />
               </span>
             )}
@@ -116,33 +79,10 @@ export default function FilterChips({ options, selected, onChange, className = "
         <button
           onClick={clearAll}
           aria-label={`Clear all ${selected.length} active filters`}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 4,
-            minHeight: 36,
-            padding: "0 10px",
-            borderRadius: 20,
-            border: "0.5px solid #374151",
-            background: "transparent",
-            color: "#6b7280",
-            fontSize: 12,
-            fontFamily: "inherit",
-            cursor: "pointer",
-            transition: "all 0.12s",
-            outline: "none",
-          }}
-          onFocus={(e) => (e.currentTarget.style.boxShadow = "0 0 0 2px #6366f1")}
-          onBlur={(e) => (e.currentTarget.style.boxShadow = "none")}
-          onMouseEnter={(e) => { e.currentTarget.style.color = "#ef4444"; e.currentTarget.style.borderColor = "#ef4444"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.color = "#6b7280"; e.currentTarget.style.borderColor = "#374151"; }}
+          className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-[20px] border-[0.5px] border-solid border-[var(--dt-border)] bg-transparent px-2.5 text-xs font-[inherit] text-[var(--dt-text-muted)] outline-none transition-colors duration-100 hover:border-[var(--negative)] hover:text-[var(--negative)] focus-visible:ring-2 focus-visible:ring-[var(--dt-accent)]"
         >
           Clear all
-          <span style={{
-            display: "inline-flex", alignItems: "center", justifyContent: "center",
-            width: 16, height: 16, borderRadius: 8,
-            background: "#374151", color: "#9ca3af", fontSize: 10, fontWeight: 500,
-          }}>
+          <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[var(--dt-border)] text-[10px] font-medium text-[var(--dt-text-muted)]">
             {selected.length}
           </span>
         </button>

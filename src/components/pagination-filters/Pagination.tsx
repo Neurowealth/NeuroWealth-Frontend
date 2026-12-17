@@ -32,22 +32,11 @@ export function getPageNumbers(current: number, total: number): (number | "ellip
   return [1, "ellipsis", current - 1, current, current + 1, "ellipsis", total];
 }
 
-const BTN_BASE: React.CSSProperties = {
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  minWidth: 36,
-  height: 36,
-  borderRadius: 8,
-  border: "0.5px solid",
-  fontSize: 13,
-  fontFamily: "inherit",
-  cursor: "pointer",
-  background: "transparent",
-  transition: "background 0.12s, color 0.12s, border-color 0.12s",
-  outline: "none",
-  padding: "0 8px",
-};
+const BTN_BASE =
+  "inline-flex h-9 min-w-9 items-center justify-center rounded-lg border-[0.5px] border-solid bg-transparent px-2 text-[13px] font-[inherit] outline-none transition-colors duration-100 focus-visible:ring-2 focus-visible:ring-[var(--dt-accent)]";
+const BTN_ENABLED =
+  "cursor-pointer border-[var(--dt-border)] text-[var(--dt-text-muted)] hover:bg-[var(--dt-hover)] hover:text-[var(--dt-text-strong)]";
+const BTN_DISABLED = "cursor-default border-[var(--dt-border)] text-[var(--dt-text-faint)] opacity-50";
 
 export default function Pagination({
   totalItems,
@@ -82,9 +71,9 @@ export default function Pagination({
   const end = Math.min(current * itemsPerPage, totalItems);
 
   return (
-    <nav aria-label={pagination.label} className={className} style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+    <nav aria-label={pagination.label} className={`flex flex-wrap items-center gap-3 ${className}`}>
       {/* Live region announces page changes to screen readers */}
-      <span role="status" aria-live="polite" aria-atomic="true" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)", whiteSpace: "nowrap" }}>
+      <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {pagination.status.replace("{page}", String(current)).replace("{total}", String(totalPages))}
       </span>
       {/* Prev */}
@@ -92,24 +81,17 @@ export default function Pagination({
         onClick={() => go(current - 1)}
         disabled={current === 1}
         aria-label={pagination.previousPage}
-        style={{
-          ...BTN_BASE,
-          borderColor: current === 1 ? "rgba(55,65,81,0.4)" : "#374151",
-          color: current === 1 ? "#4b5563" : "#9ca3af",
-          cursor: current === 1 ? "default" : "pointer",
-        }}
-        onMouseEnter={(e) => { if (current !== 1) { (e.currentTarget as HTMLButtonElement).style.background = "#1f2937"; (e.currentTarget as HTMLButtonElement).style.color = "#e5e7eb"; } }}
-        onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "transparent"; (e.currentTarget as HTMLButtonElement).style.color = current === 1 ? "#4b5563" : "#9ca3af"; }}
+        className={`${BTN_BASE} ${current === 1 ? BTN_DISABLED : BTN_ENABLED}`}
       >
         <ChevronLeft />
       </button>
 
       {/* Page numbers */}
-      <div style={{ display: "flex", gap: 4 }}>
+      <div className="flex gap-1">
         {pages.map((p, i) => {
           if (p === "ellipsis") {
             return (
-              <span key={`ellipsis-${i}`} style={{ ...BTN_BASE, border: "none", color: "#4b5563", minWidth: 28, cursor: "default", fontSize: 12, letterSpacing: 2 }}>
+              <span key={`ellipsis-${i}`} className="inline-flex h-9 min-w-7 cursor-default items-center justify-center text-xs tracking-[2px] text-[var(--dt-text-faint)]">
                 ···
               </span>
             );
@@ -121,17 +103,7 @@ export default function Pagination({
               onClick={() => go(p)}
               aria-label={pagination.page.replace("{page}", String(p))}
               aria-current={isActive ? "page" : undefined}
-              style={{
-                ...BTN_BASE,
-                minWidth: 36,
-                borderColor: isActive ? "#6366f1" : "#374151",
-                background: isActive ? "#6366f1" : "transparent",
-                color: isActive ? "#fff" : "#9ca3af",
-                fontWeight: isActive ? 500 : 400,
-                cursor: isActive ? "default" : "pointer",
-              }}
-              onMouseEnter={(e) => { if (!isActive) { (e.currentTarget as HTMLButtonElement).style.background = "#1f2937"; (e.currentTarget as HTMLButtonElement).style.color = "#e5e7eb"; } }}
-              onMouseLeave={(e) => { if (!isActive) { (e.currentTarget as HTMLButtonElement).style.background = "transparent"; (e.currentTarget as HTMLButtonElement).style.color = "#9ca3af"; } }}
+              className={`${BTN_BASE} ${isActive ? "cursor-default border-[var(--dt-accent)] bg-[var(--dt-accent)] font-medium text-[var(--dt-on-accent)]" : BTN_ENABLED + " font-normal"}`}
             >
               {p}
             </button>
@@ -144,22 +116,15 @@ export default function Pagination({
         onClick={() => go(current + 1)}
         disabled={current === totalPages}
         aria-label={pagination.nextPage}
-        style={{
-          ...BTN_BASE,
-          borderColor: current === totalPages ? "rgba(55,65,81,0.4)" : "#374151",
-          color: current === totalPages ? "#4b5563" : "#9ca3af",
-          cursor: current === totalPages ? "default" : "pointer",
-        }}
-        onMouseEnter={(e) => { if (current !== totalPages) { (e.currentTarget as HTMLButtonElement).style.background = "#1f2937"; (e.currentTarget as HTMLButtonElement).style.color = "#e5e7eb"; } }}
-        onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = "transparent"; (e.currentTarget as HTMLButtonElement).style.color = current === totalPages ? "#4b5563" : "#9ca3af"; }}
+        className={`${BTN_BASE} ${current === totalPages ? BTN_DISABLED : BTN_ENABLED}`}
       >
         <ChevronRight />
       </button>
 
       {/* Jump */}
       {showJump && totalPages > 5 && (
-        <form onSubmit={handleJump} style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <label htmlFor={jumpId} style={{ fontSize: 12, color: "#6b7280" }}>{pagination.goTo}</label>
+        <form onSubmit={handleJump} className="flex items-center gap-1.5">
+          <label htmlFor={jumpId} className="text-xs text-[var(--dt-text-muted)]">{pagination.goTo}</label>
           <input
             id={jumpId}
             type="number"
@@ -168,19 +133,13 @@ export default function Pagination({
             value={jumpVal}
             onChange={(e) => setJumpVal(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handleJump(e); }}
-            style={{
-              width: 52, height: 36, borderRadius: 8, border: "0.5px solid #374151",
-              background: "transparent", color: "#e5e7eb", fontSize: 13,
-              textAlign: "center", fontFamily: "inherit", outline: "none", padding: "0 6px",
-            }}
-            onFocus={(e) => (e.currentTarget.style.borderColor = "#6366f1")}
-            onBlur={(e) => (e.currentTarget.style.borderColor = "#374151")}
+            className="h-9 w-[52px] rounded-lg border-[0.5px] border-solid border-[var(--dt-border)] bg-transparent px-1.5 text-center text-[13px] font-[inherit] text-[var(--dt-text)] outline-none focus:border-[var(--dt-accent)]"
           />
         </form>
       )}
 
       {/* Count */}
-      <span style={{ fontSize: 12, color: "#6b7280", marginLeft: "auto" }}>
+      <span className="ml-auto text-xs text-[var(--dt-text-muted)]">
         {pagination.resultRange
           .replace("{start}", String(start))
           .replace("{end}", String(end))
