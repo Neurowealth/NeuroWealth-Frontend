@@ -28,6 +28,7 @@ import { useI18n } from "@/contexts/I18nContext";
 import { ProjectedImpact } from "./ProjectedImpact";
 import { StrategyPerformanceChart } from "./StrategyPerformanceChart";
 import { logger } from "@/lib/logger";
+import { RebalanceSchedule } from "./RebalanceSchedule";
 import type { AppMessages } from "@/lib/i18n/messages";
 
 type StrategiesMessages = AppMessages["settings"]["strategies"];
@@ -647,6 +648,12 @@ export function StrategySelector() {
         <div className="mb-10">
           <ComparisonTable current={current} strategies={localizedStrategies} t={t} />
         </div>
+
+        {current && (
+          <div className="mb-10">
+            <RebalanceSchedule strategy={current} />
+          </div>
+        )}
 
         {/* Dashboard link */}
         <div className="flex justify-center">

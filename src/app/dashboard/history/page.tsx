@@ -10,6 +10,7 @@ import { TableSkeleton } from "@/components/ui/Skeleton";
 import { useSandbox } from "@/contexts/SandboxContext";
 import { SandboxBadge } from "@/components/ui/SandboxBadge";
 import { DataBoundary } from "@/components/ui/DataBoundary";
+import { TaxSummaryExport } from "@/components/transactions/TaxSummaryExport";
 
 export default function HistoryPage() {
   const { getCurrentScenario, isSandboxMode } = useSandbox();
@@ -54,6 +55,8 @@ export default function HistoryPage() {
         <h1 className="text-2xl font-bold text-slate-100">History</h1>
         {isSandboxMode && <SandboxBadge scenario={scenario} />}
       </div>
+
+      <TaxSummaryExport />
 
       <DataBoundary
         loading={loading}

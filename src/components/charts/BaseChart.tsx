@@ -1,13 +1,14 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState, useEffect, memo } from "react";
+import { useState, useEffect, useRef, memo } from "react";
 import { ResponsiveContainer } from "recharts";
 import {
   chartDimensions,
   chartTheme,
   getResponsiveConfig,
 } from "@/lib/chart-theme";
+import { downloadPng, downloadSvg } from "@/lib/chart-export";
 
 type ChartValue = string | number | boolean | null | undefined;
 type ChartDataKey = string | number;
@@ -32,6 +33,8 @@ interface BaseChartProps {
   height?: number;
   className?: string;
   "aria-label"?: string;
+  /** Set to offer PNG/SVG downloads; used as the file name. */
+  downloadName?: string;
 }
 
 export const BaseChart = memo(function BaseChart({
@@ -39,7 +42,9 @@ export const BaseChart = memo(function BaseChart({
   height = chartDimensions.height,
   className,
   "aria-label": ariaLabel,
+  downloadName,
 }: BaseChartProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [responsiveConfig, setResponsiveConfig] = useState(() =>
     typeof window !== "undefined"
       ? getResponsiveConfig(window.innerWidth)
@@ -70,8 +75,14 @@ export const BaseChart = memo(function BaseChart({
     };
   }, []);
 
-  return (
+  const exportChart = (save: (svg: SVGSVGElement, name: string) => void) => {
+    const svg = containerRef.current?.querySelector<SVGSVGElement>("svg.recharts-surface");
+    if (svg && downloadName) save(svg, downloadName);
+  };
+
+  const chart = (
     <div
+      ref={containerRef}
       className={className}
       style={{ width: "100%", height }}
       role="img"
@@ -80,6 +91,23 @@ export const BaseChart = memo(function BaseChart({
       <ResponsiveContainer width="100%" height="100%">
         {children}
       </ResponsiveContainer>
+    </div>
+  );
+
+  if (!downloadName) return chart;
+
+  // Buttons sit outside the role="img" element so assistive tech can reach them.
+  return (
+    <div style={{ width: "100%" }}>
+      {chart}
+      <div className="mt-1 flex justify-end gap-2 text-xs">
+        <button type="button" className="underline" onClick={() => exportChart(downloadPng)}>
+          Download PNG
+        </button>
+        <button type="button" className="underline" onClick={() => exportChart(downloadSvg)}>
+          Download SVG
+        </button>
+      </div>
     </div>
   );
 });

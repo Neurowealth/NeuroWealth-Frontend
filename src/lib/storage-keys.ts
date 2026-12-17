@@ -29,6 +29,7 @@ export const STORAGE_KEYS = {
 
   // Strategy selection
   STRATEGY_PREFERENCE: "nw_strategy_preference",
+  REBALANCE_CADENCE: "nw_rebalance_cadence",
 
   // Sandbox state
   SANDBOX_SCENARIOS: "sandbox-scenarios",
