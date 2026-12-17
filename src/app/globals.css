@@ -157,3 +157,19 @@ html.theme-transitioning * {
 .pt-safe { padding-top: var(--sai-top); }
 .pl-safe { padding-left: var(--sai-left); }
 .pr-safe { padding-right: var(--sai-right); }
+
+/* Datetime picker palette (light default, dark via .dark) — #1369 */
+:root {
+  --dt-surface: #ffffff; --dt-hover: #f3f4f6; --dt-border: #d1d5db;
+  --dt-text-strong: #111827; --dt-text: #1f2937; --dt-text-soft: #374151;
+  --dt-text-muted: #6b7280; --dt-text-faint: #6b7280;
+  --dt-accent: #6366f1; --dt-accent-text: #4f46e5; --dt-on-accent: #ffffff;
+  --dt-success: #0f6e56; --dt-shadow: rgba(0,0,0,0.15);
+  --dt-accent-soft: rgba(99,102,241,0.12); --dt-accent-soft-strong: rgba(99,102,241,0.2);
+}
+.dark {
+  --dt-surface: #111827; --dt-hover: #1f2937; --dt-border: #374151;
+  --dt-text-strong: #f9fafb; --dt-text: #e5e7eb; --dt-text-soft: #d1d5db;
+  --dt-text-muted: #9ca3af; --dt-text-faint: #6b7280;
+  --dt-accent-text: #a5b4fc; --dt-shadow: rgba(0,0,0,0.5);
+}

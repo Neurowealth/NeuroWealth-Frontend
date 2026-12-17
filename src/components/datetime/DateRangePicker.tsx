@@ -56,11 +56,11 @@ function CalendarMonth({
 
   return (
     <div style={{ minWidth: 220 }}>
-      <div style={{ textAlign: "center", fontSize: 13, fontWeight: 500, color: "#f9fafb", marginBottom: 8 }}>
+      <div style={{ textAlign: "center", fontSize: 13, fontWeight: 500, color: "var(--dt-text-strong)", marginBottom: 8 }}>
         {MONTHS_FULL[month]} {year}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", marginBottom: 4 }}>
-        {DAYS.map(d => <div key={d} style={{ textAlign: "center", fontSize: 11, color: "#6b7280", padding: "2px 0" }}>{d}</div>)}
+        {DAYS.map(d => <div key={d} style={{ textAlign: "center", fontSize: 11, color: "var(--dt-text-faint)", padding: "2px 0" }}>{d}</div>)}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 1 }}>
         {grid.map((date, i) => {
@@ -80,16 +80,16 @@ function CalendarMonth({
               aria-pressed={isStart || isEnd}
               style={{
                 width: "100%", aspectRatio: "1", minHeight: 36,
-                border: isToday && !isStart && !isEnd ? "0.5px solid #6366f1" : "none",
+                border: isToday && !isStart && !isEnd ? "0.5px solid var(--dt-accent)" : "none",
                 // Start: solid accent; End: distinct teal; Range: subtle fill
                 background: isStart
-                  ? "#6366f1"
+                  ? "var(--dt-accent)"
                   : isEnd
-                    ? "#0f6e56"
+                    ? "var(--dt-success)"
                     : inR
-                      ? "rgba(99,102,241,0.12)"
+                      ? "var(--dt-accent-soft)"
                       : "transparent",
-                color: isStart || isEnd ? "#fff" : inR ? "#a5b4fc" : isToday ? "#a5b4fc" : "#d1d5db",
+                color: isStart || isEnd ? "var(--dt-on-accent)" : inR ? "var(--dt-accent-text)" : isToday ? "var(--dt-accent-text)" : "var(--dt-text-soft)",
                 fontWeight: isStart || isEnd ? 500 : 400,
                 borderRadius: isStart ? "6px 0 0 6px" : isEnd ? "0 6px 6px 0" : inR ? 0 : 6,
                 fontSize: 12, cursor: "pointer", fontFamily: "inherit",
@@ -161,12 +161,12 @@ export default function DateRangePicker({ value, onChange, minDate, maxDate, pla
         style={{
           display: "inline-flex", alignItems: "center", gap: 8,
           height: 36, padding: "0 12px", borderRadius: 8,
-          border: `0.5px solid ${open ? "#6366f1" : "#374151"}`,
-          background: "transparent", color: label ? "#e5e7eb" : "#6b7280",
+          border: `0.5px solid ${open ? "var(--dt-accent)" : "var(--dt-border)"}`,
+          background: "transparent", color: label ? "var(--dt-text)" : "var(--dt-text-faint)",
           fontSize: 13, fontFamily: "inherit", cursor: disabled ? "default" : "pointer",
           outline: "none", minWidth: 240, opacity: disabled ? 0.5 : 1,
         }}
-        onFocus={e => (e.currentTarget.style.boxShadow = "0 0 0 2px #6366f1")}
+        onFocus={e => (e.currentTarget.style.boxShadow = "0 0 0 2px var(--dt-accent)")}
         onBlur={e => (e.currentTarget.style.boxShadow = "none")}
       >
         <CalIcon />
@@ -182,9 +182,9 @@ export default function DateRangePicker({ value, onChange, minDate, maxDate, pla
           className="z-dropdown"
           style={{
             position: "absolute", top: "calc(100% + 6px)", left: 0,
-            background: "#111827", border: "0.5px solid #374151",
+            background: "var(--dt-surface)", border: "0.5px solid var(--dt-border)",
             borderRadius: 12, padding: 16,
-            boxShadow: "0 4px 24px rgba(0,0,0,0.5)",
+            boxShadow: "0 4px 24px var(--dt-shadow)",
           }}
         >
           {/* Nav */}
@@ -196,24 +196,24 @@ export default function DateRangePicker({ value, onChange, minDate, maxDate, pla
           {/* Dual calendar */}
           <div style={{ display: "flex", gap: 20 }}>
             <CalendarMonth year={leftYear} month={leftMonth} range={range} hovered={hovered} onSelect={select} onHover={setHovered} />
-            <div style={{ width: "0.5px", background: "#1f2937", alignSelf: "stretch" }} />
+            <div style={{ width: "0.5px", background: "var(--dt-hover)", alignSelf: "stretch" }} />
             <CalendarMonth year={rightYear} month={rightMonth} range={range} hovered={hovered} onSelect={select} onHover={setHovered} />
           </div>
 
           {/* Legend */}
-          <div style={{ marginTop: 12, display: "flex", gap: 16, alignItems: "center", borderTop: "0.5px solid #1f2937", paddingTop: 10 }}>
-            <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "#9ca3af" }}>
-              <span style={{ width: 10, height: 10, borderRadius: 2, background: "#6366f1", display: "inline-block" }} />Start
+          <div style={{ marginTop: 12, display: "flex", gap: 16, alignItems: "center", borderTop: "0.5px solid var(--dt-hover)", paddingTop: 10 }}>
+            <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "var(--dt-text-muted)" }}>
+              <span style={{ width: 10, height: 10, borderRadius: 2, background: "var(--dt-accent)", display: "inline-block" }} />Start
             </span>
-            <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "#9ca3af" }}>
-              <span style={{ width: 10, height: 10, borderRadius: 2, background: "#0f6e56", display: "inline-block" }} />End
+            <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "var(--dt-text-muted)" }}>
+              <span style={{ width: 10, height: 10, borderRadius: 2, background: "var(--dt-success)", display: "inline-block" }} />End
             </span>
-            <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "#9ca3af" }}>
-              <span style={{ width: 10, height: 10, borderRadius: 2, background: "rgba(99,102,241,0.2)", display: "inline-block" }} />Range
+            <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "var(--dt-text-muted)" }}>
+              <span style={{ width: 10, height: 10, borderRadius: 2, background: "var(--dt-accent-soft-strong)", display: "inline-block" }} />Range
             </span>
             <button
               onClick={() => { const r = { start: null, end: null }; setRange(r); onChange?.(r); }}
-              style={{ marginLeft: "auto", background: "none", border: "none", cursor: "pointer", fontSize: 12, color: "#6b7280", fontFamily: "inherit" }}
+              style={{ marginLeft: "auto", background: "none", border: "none", cursor: "pointer", fontSize: 12, color: "var(--dt-text-faint)", fontFamily: "inherit" }}
             >
               Clear
             </button>
@@ -225,7 +225,7 @@ export default function DateRangePicker({ value, onChange, minDate, maxDate, pla
 }
 
 const navStyle: React.CSSProperties = {
-  background: "none", border: "none", cursor: "pointer", color: "#9ca3af",
+  background: "none", border: "none", cursor: "pointer", color: "var(--dt-text-muted)",
   display: "flex", alignItems: "center", justifyContent: "center",
   width: 28, height: 28, borderRadius: 6, padding: 0,
 };

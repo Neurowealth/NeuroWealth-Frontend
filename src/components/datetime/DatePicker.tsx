@@ -102,13 +102,13 @@ export default function DatePicker({ value, onChange, placeholder = "Select date
         style={{
           display: "inline-flex", alignItems: "center", gap: 8,
           height: 36, padding: "0 12px", borderRadius: 8,
-          border: `0.5px solid ${open ? "#6366f1" : "#374151"}`,
-          background: "transparent", color: value ? "#e5e7eb" : "#6b7280",
+          border: `0.5px solid ${open ? "var(--dt-accent)" : "var(--dt-border)"}`,
+          background: "transparent", color: value ? "var(--dt-text)" : "var(--dt-text-faint)",
           fontSize: 13, fontFamily: "inherit", cursor: disabled ? "default" : "pointer",
           outline: "none", minWidth: 160, transition: "border-color 0.12s",
           opacity: disabled ? 0.5 : 1,
         }}
-        onFocus={e => (e.currentTarget.style.boxShadow = "0 0 0 2px #6366f1")}
+        onFocus={e => (e.currentTarget.style.boxShadow = "0 0 0 2px var(--dt-accent)")}
         onBlur={e => (e.currentTarget.style.boxShadow = "none")}
       >
         <CalIcon />
@@ -124,22 +124,22 @@ export default function DatePicker({ value, onChange, placeholder = "Select date
           className="z-dropdown"
           style={{
             position: "absolute", top: "calc(100% + 6px)", left: 0,
-            background: "#111827", border: "0.5px solid #374151",
+            background: "var(--dt-surface)", border: "0.5px solid var(--dt-border)",
             borderRadius: 10, padding: 12, width: 252,
-            boxShadow: "0 4px 24px rgba(0,0,0,0.4)",
+            boxShadow: "0 4px 24px var(--dt-shadow)",
           }}
         >
           {/* Month nav */}
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
             <button onClick={prevMonth} aria-label="Previous month" style={navBtnStyle}><ChevLeft /></button>
-            <span style={{ fontSize: 13, fontWeight: 500, color: "#f9fafb" }}>{MONTHS[viewMonth]} {viewYear}</span>
+            <span style={{ fontSize: 13, fontWeight: 500, color: "var(--dt-text-strong)" }}>{MONTHS[viewMonth]} {viewYear}</span>
             <button onClick={nextMonth} aria-label="Next month" style={navBtnStyle}><ChevRight /></button>
           </div>
 
           {/* Day headers */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", marginBottom: 4 }}>
             {DAYS.map(d => (
-              <div key={d} style={{ textAlign: "center", fontSize: 11, color: "#6b7280", padding: "2px 0" }}>{d}</div>
+              <div key={d} style={{ textAlign: "center", fontSize: 11, color: "var(--dt-text-faint)", padding: "2px 0" }}>{d}</div>
             ))}
           </div>
 
@@ -172,16 +172,16 @@ export default function DatePicker({ value, onChange, placeholder = "Select date
                       style={{
                         width: "100%", aspectRatio: "1", borderRadius: 6,
                         border: isFocused
-                          ? "2px solid #6366f1"
-                          : isToday && !isSelected ? "0.5px solid #6366f1" : "none",
-                        background: isSelected ? "#6366f1" : isFocused && !isSelected ? "#1f2937" : "transparent",
-                        color: isSelected ? "#fff" : dis ? "#374151" : isToday ? "#a5b4fc" : "#d1d5db",
+                          ? "2px solid var(--dt-accent)"
+                          : isToday && !isSelected ? "0.5px solid var(--dt-accent)" : "none",
+                        background: isSelected ? "var(--dt-accent)" : isFocused && !isSelected ? "var(--dt-hover)" : "transparent",
+                        color: isSelected ? "var(--dt-on-accent)" : dis ? "var(--dt-border)" : isToday ? "var(--dt-accent-text)" : "var(--dt-text-soft)",
                         fontSize: 12, cursor: dis ? "default" : "pointer",
                         fontFamily: "inherit", transition: "background 0.1s",
                         minHeight: 36, // ≥36px per spec
                         outline: "none",
                       }}
-                      onMouseEnter={e => { if (!isSelected && !dis) (e.currentTarget as HTMLButtonElement).style.background = "#1f2937"; }}
+                      onMouseEnter={e => { if (!isSelected && !dis) (e.currentTarget as HTMLButtonElement).style.background = "var(--dt-hover)"; }}
                       onMouseLeave={e => { if (!isSelected) (e.currentTarget as HTMLButtonElement).style.background = "transparent"; }}
                     >
                       {date.getDate()}
@@ -193,9 +193,9 @@ export default function DatePicker({ value, onChange, placeholder = "Select date
           </div>
 
           {/* Today shortcut */}
-          <div style={{ marginTop: 8, borderTop: "0.5px solid #1f2937", paddingTop: 8, display: "flex", justifyContent: "space-between" }}>
+          <div style={{ marginTop: 8, borderTop: "0.5px solid var(--dt-hover)", paddingTop: 8, display: "flex", justifyContent: "space-between" }}>
             <button onClick={() => { onChange?.(null); setOpen(false); }} style={actionBtnStyle}>Clear</button>
-            <button onClick={() => { setViewYear(today.getFullYear()); setViewMonth(today.getMonth()); select(today); }} style={{ ...actionBtnStyle, color: "#a5b4fc" }}>Today</button>
+            <button onClick={() => { setViewYear(today.getFullYear()); setViewMonth(today.getMonth()); select(today); }} style={{ ...actionBtnStyle, color: "var(--dt-accent-text)" }}>Today</button>
           </div>
         </div>
       )}
@@ -204,11 +204,11 @@ export default function DatePicker({ value, onChange, placeholder = "Select date
 }
 
 const navBtnStyle: React.CSSProperties = {
-  background: "none", border: "none", cursor: "pointer", color: "#9ca3af",
+  background: "none", border: "none", cursor: "pointer", color: "var(--dt-text-muted)",
   display: "flex", alignItems: "center", justifyContent: "center",
   width: 28, height: 28, borderRadius: 6, padding: 0,
 };
 const actionBtnStyle: React.CSSProperties = {
   background: "none", border: "none", cursor: "pointer", fontSize: 12,
-  color: "#6b7280", fontFamily: "inherit", padding: "2px 6px", borderRadius: 4,
+  color: "var(--dt-text-faint)", fontFamily: "inherit", padding: "2px 6px", borderRadius: 4,
 };
