@@ -67,13 +67,15 @@ const nextConfig = {
             key: "Strict-Transport-Security",
             value: "max-age=31536000; includeSubDomains",
           },
-          // Baseline CSP: restrict to self for most directives
-          // 'unsafe-inline' and 'unsafe-eval' kept for Next.js runtime
+          // Baseline CSP: restrict to self for most directives.
+          // script-src uses a per-request nonce generated in middleware.ts
+          // (threaded via the x-nonce request header) with 'strict-dynamic',
+          // so 'unsafe-inline' and 'unsafe-eval' are no longer required.
           {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+              "script-src 'self' 'nonce-{NONCE}' 'strict-dynamic'",
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' blob: data: https:",
               "font-src 'self' data:",
