@@ -31,6 +31,8 @@ interface LineChartWrapperProps<T extends ChartDatum> {
   dot?: boolean | object;
   formatter?: ChartTooltipFormatter;
   "aria-label"?: string;
+  /** Draw several lines; when set, dataKey/color/strokeDasharray are ignored. */
+  series?: { dataKey: string; name: string; color: string; strokeDasharray?: string }[];
 }
 
 export function LineChartWrapper<T extends ChartDatum = ChartDatum>({
@@ -46,6 +48,7 @@ export function LineChartWrapper<T extends ChartDatum = ChartDatum>({
   dot = false,
   formatter,
   "aria-label": ariaLabel,
+  series,
 }: LineChartWrapperProps<T>) {
   const prefersReducedMotion = usePrefersReducedMotion();
 
@@ -83,16 +86,20 @@ export function LineChartWrapper<T extends ChartDatum = ChartDatum>({
             iconType={chartTheme.legend.iconType}
           />
         )}
-        <Line
-          type="monotone"
-          dataKey={dataKey}
-          stroke={color}
-          strokeWidth={strokeWidth}
-          strokeDasharray={strokeDasharray}
-          dot={dot}
-          isAnimationActive={!prefersReducedMotion}
-          activeDot={{ r: 4, stroke: color, strokeWidth: 2, fill: "#fff" }}
-        />
+        {(series ?? [{ dataKey, name: undefined, color, strokeDasharray }]).map((line) => (
+          <Line
+            key={line.dataKey}
+            type="monotone"
+            dataKey={line.dataKey}
+            name={line.name}
+            stroke={line.color}
+            strokeWidth={strokeWidth}
+            strokeDasharray={line.strokeDasharray}
+            dot={dot}
+            isAnimationActive={!prefersReducedMotion}
+            activeDot={{ r: 4, stroke: line.color, strokeWidth: 2, fill: "#fff" }}
+          />
+        ))}
       </LineChart>
     </BaseChart>
   );

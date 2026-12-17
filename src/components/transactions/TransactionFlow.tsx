@@ -9,6 +9,7 @@ import { useI18n } from "@/contexts/I18nContext";
 import { useSandbox } from "@/contexts/SandboxContext";
 import { SandboxBadge } from "@/components/ui/SandboxBadge";
 import { TransactionErrorRecovery } from "./TransactionErrorRecovery";
+import { RecurringDeposit } from "./RecurringDeposit";
 import { TransactionFormStage } from "./stages/TransactionFormStage";
 import { TransactionConfirmStage } from "./stages/TransactionConfirmStage";
 import { TransactionPendingStage } from "./stages/TransactionPendingStage";
@@ -187,6 +188,17 @@ export function TransactionFlow({ strategyLabel }: TransactionFlowProps = {}) {
                 <h2 className={styles.sectionTitle}>{context.title}</h2>
                 <p className={styles.sectionCopy}>{context.intro}</p>
               </div>
+
+              {kind === "deposit" && (
+                <RecurringDeposit
+                  showToggle={stage === "form"}
+                  completed={
+                    preview === "interactive" && stage === "success" && receipt
+                      ? { reference: receipt.reference, amount: receipt.quote.amount }
+                      : null
+                  }
+                />
+              )}
 
               <div className={styles.statusRow}>
                 {statusChips.map((chip) => (

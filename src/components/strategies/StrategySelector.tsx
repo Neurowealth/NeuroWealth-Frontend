@@ -25,6 +25,8 @@ import { formatApyRange } from "@/lib/formatters";
 import { Button } from "@/components/ui/Button";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useI18n } from "@/contexts/I18nContext";
+import { ProjectedImpact } from "./ProjectedImpact";
+import { StrategyPerformanceChart } from "./StrategyPerformanceChart";
 import { logger } from "@/lib/logger";
 import type { AppMessages } from "@/lib/i18n/messages";
 
@@ -323,6 +325,8 @@ function ConfirmModal({
             </span>
           </div>
         </div>
+
+        <ProjectedImpact from={fromStrategy} to={toStrategy} />
 
         <p className="mb-5 text-xs text-slate-500 dark:text-slate-400">{t.confirmModal.note}</p>
 
@@ -633,6 +637,11 @@ export function StrategySelector() {
             </div>
           )}
         </section>
+
+        {/* Historical performance */}
+        <div className="mb-10">
+          <StrategyPerformanceChart strategies={localizedStrategies} />
+        </div>
 
         {/* Comparison table */}
         <div className="mb-10">
