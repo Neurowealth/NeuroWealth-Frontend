@@ -49,7 +49,8 @@ describe("AvatarUploader", () => {
     const view = render(<AvatarUploader name="Ada Lovelace" onSave={onSave} />);
 
     uploadImage(t, view);
-    const apply = view.getByRole<HTMLButtonElement>("button", { name: "Apply crop" });
+    const apply = view.getByRole("button", { name: "Apply crop" });
+    assert.ok(apply instanceof window.HTMLButtonElement);
     assert.equal(apply.disabled, true);
     fireEvent.load(view.getByAltText("Crop preview"));
     assert.equal(apply.disabled, false);
