@@ -216,9 +216,12 @@ export default function StrategyOverviewStep({ onNext, onSkip, onBack }: Strateg
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <div className="flex-1">
-                <p className="font-medium mb-1">Could not save your strategy preference.</p>
+                <p className="font-medium mb-1">
+                  {t?.storageErrorTitle ?? 'Could not save your strategy preference.'}
+                </p>
                 <p className="text-sm text-slate-300 mb-3">
-                  Your browser blocked local storage. You can try again or continue to the next step — your selection is kept for this session.
+                  {t?.storageErrorDescription ??
+                    'Your browser blocked local storage. You can try again or continue to the next step — your selection is kept for this session.'}
                 </p>
                 <div className="flex gap-3">
                   <Button
@@ -226,13 +229,13 @@ export default function StrategyOverviewStep({ onNext, onSkip, onBack }: Strateg
                     onClick={() => { setSaveError(false); handleContinue(); }}
                     disabled={isSaving}
                   >
-                    Try again
+                    {t?.storageErrorRetry ?? 'Try again'}
                   </Button>
                   <Button
                     variant="ghost"
                     onClick={() => { setSaveError(false); onNext(); }}
                   >
-                    Continue anyway
+                    {t?.storageErrorContinue ?? 'Continue anyway'}
                   </Button>
                 </div>
               </div>
