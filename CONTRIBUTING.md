@@ -33,18 +33,21 @@ The app runs in demo/mock mode with no backend required by default.
 | `yarn validate:config` | Validate JSON config files (package.json, tsconfig.json) |
 | `yarn test:e2e` | Run Playwright end-to-end tests (CI gate) |
 | `yarn validate:env` | Validate env vars using hand-rolled checks (no Zod — Zod is used only for API request-body validation) |
-| `yarn analyze` | Bundle analysis (writes to `.next/analyze/`) |
+| `yarn analyze` | Bundle analysis (writes interactive HTML reports to `.next/analyze/`) |
+| `yarn check:bundle` | Check `.next/` client JS chunks against gzipped bundle-size budgets |
 
 ## CI gates
 
 Every PR runs `frontend-ci.yml` on GitHub Actions:
 
 1. Config validation (`package.json` and `tsconfig.json`)
-2. `yarn typecheck`
-3. `yarn test`
-4. `yarn lint`
-5. `yarn build`
-6. `yarn test:e2e` (Playwright E2E tests)
+2. Dependency security audit (`yarn audit --level high`, advisory)
+3. `yarn typecheck`
+4. `yarn test`
+5. `yarn lint`
+6. `yarn build`
+7. Bundle size budget check (`yarn check:bundle`)
+8. `yarn test:e2e` (Playwright E2E tests)
 
 All steps must pass before merge. If CI is red, fix it before requesting review.
 
@@ -63,6 +66,7 @@ Before opening a PR, confirm:
 - [ ] `yarn lint` passes locally (or lint-staged ran on your staged files)
 - [ ] `yarn test` passes locally
 - [ ] `yarn build` succeeds (required if you touched routes, layouts, or env vars)
+- [ ] `yarn analyze` reviewed if you added/upgraded a dependency or modified shared layouts/bundles
 - [ ] `yarn test:e2e` passes locally
 - [ ] New behaviour is verifiable — attach screenshots, a test, or written QA steps
 - [ ] No new duplicate abstractions introduced without a one-line comment explaining why
@@ -88,6 +92,19 @@ import { WalletProvider } from "@/contexts/WalletProvider";
 
 **Design tokens** — add new color/spacing tokens to `src/app/globals.css` (`@theme`),
 not to `tailwind.config.ts`.
+
+## Bundle size and performance budgets
+
+CI automatically runs `yarn check:bundle` (`scripts/check-bundle-size.mjs`) right after `yarn build`
+to measure gzipped client JS sizes (shared chunks, per-route First Load JS, and total emitted chunks),
+publish a table to the GitHub Actions job summary, and warn when a budget threshold is exceeded
+(pass `--strict` or set `BUNDLE_BUDGET_STRICT=true` to make exceedances fail the build).
+
+Run `yarn analyze` locally and inspect `.next/analyze/` before opening a PR whenever you:
+
+- Add or upgrade a runtime dependency in `package.json`
+- Modify root or shared layouts, context providers, or global components
+- Add or refactor heavy client modules (charts, wallet adapters, crypto/SDK imports)
 
 ## Git hooks (Husky + lint-staged)
 

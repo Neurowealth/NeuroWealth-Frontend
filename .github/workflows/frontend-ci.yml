@@ -53,6 +53,9 @@ jobs:
           NEXT_PUBLIC_ENABLE_DEMO_ROUTES: "true"
         run: yarn build
 
+      - name: Bundle size budget
+        run: yarn check:bundle
+
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps
 

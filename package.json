@@ -19,6 +19,7 @@
     "validate:env:server": "tsx scripts/validate-env.ts",
     "validate:env:frontend": "tsx scripts/validate-frontend-env.ts",
     "analyze": "ANALYZE=true next build",
+    "check:bundle": "node scripts/check-bundle-size.mjs",
     "validate:config": "node scripts/validate-config.js",
     "prepare": "husky"
   },
