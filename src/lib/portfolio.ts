@@ -179,6 +179,23 @@ export function parseScenario(value: string | null): PortfolioScenario {
   return "live";
 }
 
+export function buildPortfolioPreviewUrl(
+  pathname: string | null | undefined,
+  currentSearchParams: Pick<URLSearchParams, "toString"> | string,
+  key: "scenario" | "theme",
+  value: string,
+): string {
+  const basePath = pathname && pathname.trim() ? pathname : "/dashboard";
+  const nextParams = new URLSearchParams(
+    typeof currentSearchParams === "string"
+      ? currentSearchParams
+      : currentSearchParams.toString(),
+  );
+  nextParams.set(key, value);
+  const query = nextParams.toString();
+  return query ? `${basePath}?${query}` : basePath;
+}
+
 export function buildScenarioPayload(
   scenario: PortfolioScenario,
   overrides: ScenarioOverrides = {},

@@ -127,3 +127,128 @@ test("SandboxProvider — mounts safely when storage has null, array, or invalid
   act(() => root.unmount());
   container.remove();
 });
+
+test("SandboxProvider — falls back to in-memory scenarios when localStorage reads and writes throw (#1495)", () => {
+  const originalLocalStorage = Object.getOwnPropertyDescriptor(
+    window,
+    "localStorage",
+  );
+
+  const throwingStorage: Storage = {
+    getItem() {
+      throw new DOMException("Storage access denied", "SecurityError");
+    },
+    setItem() {
+      throw new DOMException("Quota exceeded", "QuotaExceededError");
+    },
+    removeItem() {
+      throw new DOMException("Storage access denied", "SecurityError");
+    },
+    clear() {
+      throw new DOMException("Storage access denied", "SecurityError");
+    },
+    key() {
+      return null;
+    },
+    length: 0,
+  };
+
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    value: throwingStorage,
+  });
+
+  let api:
+    | {
+        updateScenario: ReturnType<typeof useSandbox>["updateScenario"];
+        resetAllScenarios: ReturnType<typeof useSandbox>["resetAllScenarios"];
+      }
+    | undefined;
+
+  function SandboxProbe() {
+    const { scenarios, getCurrentScenario, updateScenario, resetAllScenarios } =
+      useSandbox();
+    api = { updateScenario, resetAllScenarios };
+    return createElement(
+      "div",
+      { id: "probe" },
+      `${scenarios.portfolio}:${getCurrentScenario("portfolio")}:${scenarios.history}`,
+    );
+  }
+
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+
+  try {
+    act(() => {
+      root.render(
+        createElement(SandboxProvider, null, createElement(SandboxProbe)),
+      );
+    });
+    assert.equal(container.textContent, "success:success:success");
+
+    act(() => {
+      api?.updateScenario("portfolio", "empty");
+      api?.updateScenario("history", "timeout");
+    });
+    assert.equal(container.textContent, "empty:empty:timeout");
+
+    act(() => {
+      api?.resetAllScenarios();
+    });
+    assert.equal(container.textContent, "success:success:success");
+  } finally {
+    act(() => root.unmount());
+    container.remove();
+    if (originalLocalStorage) {
+      Object.defineProperty(window, "localStorage", originalLocalStorage);
+    }
+  }
+});
+
+test("SandboxProvider — stays usable when window.localStorage getter itself throws (#1495)", () => {
+  const originalLocalStorage = Object.getOwnPropertyDescriptor(
+    window,
+    "localStorage",
+  );
+
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    get() {
+      throw new DOMException("Storage disabled", "SecurityError");
+    },
+  });
+
+  let updateScenarioFn: ReturnType<typeof useSandbox>["updateScenario"] | undefined;
+
+  function SandboxProbe() {
+    const { getCurrentScenario, updateScenario } = useSandbox();
+    updateScenarioFn = updateScenario;
+    return createElement("div", null, getCurrentScenario("transactions"));
+  }
+
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+
+  try {
+    act(() => {
+      root.render(
+        createElement(SandboxProvider, null, createElement(SandboxProbe)),
+      );
+    });
+    assert.equal(container.textContent, "success");
+
+    act(() => {
+      updateScenarioFn?.("transactions", "partial-failure");
+    });
+    assert.equal(container.textContent, "partial-failure");
+  } finally {
+    act(() => root.unmount());
+    container.remove();
+    if (originalLocalStorage) {
+      Object.defineProperty(window, "localStorage", originalLocalStorage);
+    }
+  }
+});

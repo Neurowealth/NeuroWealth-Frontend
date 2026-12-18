@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useEffect, useState, useMemo } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import styles from "./portfolio-dashboard.module.css";
 import {
   PortfolioPayload,
@@ -9,6 +9,7 @@ import {
   AllocationItem,
   ActivityItem,
   parseScenario,
+  buildPortfolioPreviewUrl,
 } from "@/lib/portfolio";
 import {
   formatApy,
@@ -140,6 +141,7 @@ function renderSourceLabel(source: PortfolioPayload["source"], t: AppMessages["d
 export function PortfolioDashboard() {
   const { messages } = useI18n();
   const t = messages.dashboard.portfolio;
+  const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { getCurrentScenario, isSandboxMode } = useSandbox();
@@ -197,10 +199,9 @@ export function PortfolioDashboard() {
   }, [scenario, retryNonce]);
 
   function updateParam(key: "scenario" | "theme", value: string) {
-    const nextParams = new URLSearchParams(searchParams.toString());
-    nextParams.set(key, value);
+    const nextUrl = buildPortfolioPreviewUrl(pathname, searchParams, key, value);
     startTransition(() => {
-      router.replace(`/dashboard?${nextParams.toString()}`, { scroll: false });
+      router.replace(nextUrl, { scroll: false });
     });
   }
 

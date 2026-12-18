@@ -2286,8 +2286,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
           },
           {
             id: "supported-tokens",
-            q: "What tokens are supported on NeuroWealth?",
-            a: "NeuroWealth supports all Stellar-based tokens including XLM, USDC, EURT, and other custom tokens. You can view supported tokens in the assets section of your dashboard.",
+            q: "What assets and strategies does NeuroWealth support?",
+            a: "NeuroWealth supports USDC deposits and withdrawals and automated allocation across Conservative, Balanced, and Growth lending/DEX strategies from the dashboard. There is no in-app staking flow or “add token by contract address” feature.",
           },
           {
             id: "add-custom-token",
@@ -2308,6 +2308,11 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             id: "contact-support",
             q: "How can I contact customer support?",
             a: "You can reach our support team through the Contact Support form on this help page, email us at support@neurowealth.com, or join our Discord community for real-time assistance from our team and community members.",
+          },
+          {
+            id: "yield-strategies",
+            q: "How do Conservative, Balanced, and Growth strategies work?",
+            a: "Each strategy allocates USDC across vetted lending and DEX venues at different risk/return profiles. You pick a strategy when depositing; rebalances shift capital between venues without a separate wallet action.",
           },
         ],
       },
@@ -3919,8 +3924,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
           },
           {
             id: "supported-tokens",
-            q: "Quels jetons sont pris en charge sur NeuroWealth ?",
-            a: "NeuroWealth prend en charge tous les jetons basés sur Stellar, notamment XLM, USDC, EURT et d'autres jetons personnalisés. Vous pouvez consulter les jetons pris en charge dans la section des actifs de votre tableau de bord.",
+            q: "Quels actifs et stratégies NeuroWealth prend-il en charge ?",
+            a: "NeuroWealth prend en charge les dépôts et retraits en USDC ainsi que l'allocation automatisée entre les stratégies de prêt et DEX Conservatrice, Équilibrée et Croissance depuis le tableau de bord. Il n'existe ni parcours de staking intégré ni fonctionnalité d'ajout de jeton par adresse de contrat.",
           },
           {
             id: "add-custom-token",
@@ -3941,6 +3946,11 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             id: "contact-support",
             q: "Comment contacter le support client ?",
             a: "Vous pouvez joindre notre équipe d'assistance via le formulaire de contact de cette page d'aide, par e-mail à support@neurowealth.com, ou en rejoignant notre communauté Discord pour une aide en temps réel de la part de notre équipe et des membres de la communauté.",
+          },
+          {
+            id: "yield-strategies",
+            q: "Comment fonctionnent les stratégies Conservatrice, Équilibrée et Croissance ?",
+            a: "Chaque stratégie répartit vos USDC entre des protocoles de prêt et des DEX sélectionnés selon différents profils de risque et de rendement. Vous choisissez une stratégie lors du dépôt ; les rééquilibrages déplacent ensuite le capital entre les plateformes sans action supplémentaire de votre portefeuille.",
           },
         ],
       },
