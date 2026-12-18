@@ -27,7 +27,7 @@ falls back to a pure-JS engine on those platforms automatically. No manual actio
 
 ## Quick start
 
-Requirements: Node.js 20+, Yarn (Corepack supported)
+Requirements: Node.js 22+, Yarn (Corepack supported)
 
 Install and run:
 
