@@ -7,6 +7,7 @@ import {
   getTransactionRecoveryUI,
   parseAmount,
   parseTransactionKind,
+  isTransactionWalletAddress,
   validateTransactionValues,
   type ErrorMode,
   type TransactionRecoveryUI,
@@ -358,3 +359,23 @@ test("validateTransactionValues continues to validate withdrawal addresses", () 
   assert.deepEqual(validErrors, {});
 });
 
+
+test("isTransactionWalletAddress accepts federation addresses", () => {
+  assert.equal(isTransactionWalletAddress(VALID_STELLAR_ADDRESS), true);
+  assert.equal(isTransactionWalletAddress("alice*example.com"), true);
+  assert.equal(isTransactionWalletAddress("alice*"), false);
+  assert.equal(isTransactionWalletAddress("BAD-ADDRESS"), false);
+});
+
+test("validateTransactionValues accepts a federation withdrawal destination", () => {
+  const errors = validateTransactionValues(
+    "withdrawal",
+    {
+      amount: "100",
+      walletAddress: "alice*example.com",
+      walletConnected: true,
+    },
+    tDomain,
+  );
+  assert.equal(errors.walletAddress, undefined);
+});

@@ -62,7 +62,8 @@ export const transactionKindSchema = z.enum(["deposit", "withdrawal"]);
 
 export const transactionFormValuesSchema = z.object({
   amount: z.string().max(32),
-  walletAddress: z.string().max(56),
+  // 56 for a raw G address; federation addresses (name*domain.com) run longer.
+  walletAddress: z.string().max(255),
   walletConnected: z.boolean(),
 });
 
