@@ -1,5 +1,10 @@
 export type TransactionKind = "deposit" | "withdrawal";
-export type TransactionStage = "form" | "confirm" | "pending" | "success" | "failure";
+export type TransactionStage =
+  | "form"
+  | "confirm"
+  | "pending"
+  | "success"
+  | "failure";
 export type TransactionPreviewState =
   | "interactive"
   | "validation"
@@ -14,7 +19,8 @@ import { random } from "./seeded-rng";
 import type { dictionaries } from "@/lib/i18n/messages";
 import { resolveStrategyLabel } from "./strategies";
 
-export type TransactionDomainMessages = (typeof dictionaries)["en"]["transactions"]["domain"];
+export type TransactionDomainMessages =
+  (typeof dictionaries)["en"]["transactions"]["domain"];
 
 // Error recovery types
 export type RecoveryAction = "retry" | "edit" | "support";
@@ -169,7 +175,9 @@ export function isTransactionWalletAddress(value: string): boolean {
 }
 
 // Error recovery product copy mapping for each failure mode
-function getRecoveryCopy(t: TransactionDomainMessages["recovery"]): Record<ErrorMode, TransactionRecoveryUI> {
+function getRecoveryCopy(
+  t: TransactionDomainMessages["recovery"],
+): Record<ErrorMode, TransactionRecoveryUI> {
   return {
     network_error: {
       title: t.networkErrorTitle,
@@ -249,11 +257,11 @@ export function parseTransactionKind(value: string | null): TransactionKind {
   if (value === "withdrawal") {
     return "withdrawal";
   }
-  
+
   if (value === "deposit") {
     return "deposit";
   }
-  
+
   // Warn on unrecognized values to help catch typos like "withdraw" vs "withdrawal"
   if (value !== null && value !== "") {
     logger.warn(
@@ -261,11 +269,13 @@ export function parseTransactionKind(value: string | null): TransactionKind {
       { kind: value },
     );
   }
-  
+
   return "deposit";
 }
 
-export function parsePreviewState(value: string | null): TransactionPreviewState {
+export function parsePreviewState(
+  value: string | null,
+): TransactionPreviewState {
   if (
     value === "validation" ||
     value === "confirm" ||
@@ -328,7 +338,9 @@ export function getTransactionContext(
   };
 }
 
-export function getDefaultTransactionValues(kind: TransactionKind): TransactionFormValues {
+export function getDefaultTransactionValues(
+  kind: TransactionKind,
+): TransactionFormValues {
   if (kind === "withdrawal") {
     return {
       amount: "",
@@ -363,13 +375,52 @@ export function parseAmount(value: string): number {
   return amount;
 }
 
-export function validateTransactionValues(kind: TransactionKind, values: TransactionFormValues, t: TransactionDomainMessages): TransactionFieldErrors {
+// Stellar minimum balance: 1 XLM base + 0.5 XLM per trustline.
+const STELLAR_BASE_RESERVE = 1;
+const STELLAR_TRUSTLINE_RESERVE = 0.5;
+
+export interface AccountReserveInfo {
+  trustlineCount: number;
+}
+
+export function computeRequiredReserve(trustlineCount = 0): number {
+  const safeCount =
+    Number.isFinite(trustlineCount) && trustlineCount > 0
+      ? Math.floor(trustlineCount)
+      : 0;
+  return roundCurrency(
+    STELLAR_BASE_RESERVE + safeCount * STELLAR_TRUSTLINE_RESERVE,
+  );
+}
+
+export function getWithdrawableMax(
+  availableAmount: number,
+  reserveInfo?: AccountReserveInfo,
+): number {
+  const reserve = computeRequiredReserve(reserveInfo?.trustlineCount);
+  return Math.max(0, roundCurrency(availableAmount - reserve));
+}
+
+export function validateTransactionValues(
+  kind: TransactionKind,
+  values: TransactionFormValues,
+  t: TransactionDomainMessages,
+  reserveInfo?: AccountReserveInfo,
+): TransactionFieldErrors {
   const context = getTransactionContext(kind, t.context);
   const amount = parseAmount(values.amount);
   const errors: TransactionFieldErrors = {};
 
+  const withdrawableMax =
+    kind === "withdrawal"
+      ? getWithdrawableMax(context.availableAmount, reserveInfo)
+      : context.availableAmount;
+
   if (!values.walletConnected) {
-    errors.walletConnected = kind === "deposit" ? t.validation.connectFunding : t.validation.reconnectVault;
+    errors.walletConnected =
+      kind === "deposit"
+        ? t.validation.connectFunding
+        : t.validation.reconnectVault;
   }
 
   if (!values.amount.trim()) {
@@ -377,9 +428,21 @@ export function validateTransactionValues(kind: TransactionKind, values: Transac
   } else if (!Number.isFinite(amount) || amount <= 0) {
     errors.amount = t.validation.validAmount;
   } else if (amount < context.minAmount) {
-    errors.amount = kind === "deposit" ? t.validation.minDeposit(context.minAmount) : t.validation.minWithdrawal(context.minAmount);
+    errors.amount =
+      kind === "deposit"
+        ? t.validation.minDeposit(context.minAmount)
+        : t.validation.minWithdrawal(context.minAmount);
   } else if (amount > context.availableAmount) {
-    errors.amount = kind === "deposit" ? t.validation.fundingAvailable(context.availableAmount.toFixed(2)) : t.validation.withdrawAvailable(context.availableAmount.toFixed(2));
+    errors.amount =
+      kind === "deposit"
+        ? t.validation.fundingAvailable(context.availableAmount.toFixed(2))
+        : t.validation.withdrawAvailable(context.availableAmount.toFixed(2));
+  } else if (kind === "withdrawal" && amount > withdrawableMax) {
+    // Within the balance, but would leave the account below Stellar's minimum reserve.
+    errors.amount = t.validation.reserveBreach(
+      withdrawableMax.toFixed(2),
+      computeRequiredReserve(reserveInfo?.trustlineCount).toFixed(2),
+    );
   }
 
   const trimmedWalletAddress = values.walletAddress.trim();
@@ -443,20 +506,37 @@ export function buildPendingTransaction(
     reference: quote.reference,
     quote,
     statusLabel: tPending.statusLabel,
-    message: kind === "deposit" ? tPending.submittingDeposit : tPending.submittingWithdrawal,
+    message:
+      kind === "deposit"
+        ? tPending.submittingDeposit
+        : tPending.submittingWithdrawal,
     completionDelayMs: 1600,
     nextStatus,
-    failureReason: nextStatus === "failure" ? (kind === "deposit" ? tPending.feeExpired : tPending.liquidityChanged) : null,
+    failureReason:
+      nextStatus === "failure"
+        ? kind === "deposit"
+          ? tPending.feeExpired
+          : tPending.liquidityChanged
+        : null,
   };
 }
 
-export function buildTransactionReceipt(pending: PendingTransaction, status: "success" | "failure", tReceipt: TransactionDomainMessages["receipt"]): TransactionReceipt {
+export function buildTransactionReceipt(
+  pending: PendingTransaction,
+  status: "success" | "failure",
+  tReceipt: TransactionDomainMessages["receipt"],
+): TransactionReceipt {
   return {
     kind: pending.kind,
     status,
     reference: pending.reference,
     quote: pending.quote,
-    message: status === "success" ? (pending.kind === "deposit" ? tReceipt.depositConfirmed : tReceipt.withdrawalConfirmed) : tReceipt.failed,
+    message:
+      status === "success"
+        ? pending.kind === "deposit"
+          ? tReceipt.depositConfirmed
+          : tReceipt.withdrawalConfirmed
+        : tReceipt.failed,
     failureReason: status === "failure" ? pending.failureReason : null,
     explorerLabel: status === "success" ? tReceipt.explorerAvailable : null,
     settledAt: new Date().toISOString(),
@@ -476,8 +556,16 @@ export function buildPreviewSnapshot(
       stage: "form",
       form:
         kind === "withdrawal"
-          ? { amount: "15000", walletAddress: "BAD-ADDRESS", walletConnected: true }
-          : { amount: "", walletAddress: DEPOSIT_WALLET.address, walletConnected: false },
+          ? {
+              amount: "15000",
+              walletAddress: "BAD-ADDRESS",
+              walletConnected: true,
+            }
+          : {
+              amount: "",
+              walletAddress: DEPOSIT_WALLET.address,
+              walletConnected: false,
+            },
       fieldErrors:
         kind === "withdrawal"
           ? {
@@ -580,12 +668,18 @@ export function buildPreviewSnapshot(
   };
 }
 
-export function buildStatusChips(kind: TransactionKind, values: TransactionFormValues, t: TransactionDomainMessages): Array<{ label: string; tone: ValidationTone }> {
+export function buildStatusChips(
+  kind: TransactionKind,
+  values: TransactionFormValues,
+  t: TransactionDomainMessages,
+): Array<{ label: string; tone: ValidationTone }> {
   const context = getTransactionContext(kind, t.context);
 
   return [
     {
-      label: values.walletConnected ? context.connectedWalletLabel : t.statusChips.walletRequired,
+      label: values.walletConnected
+        ? context.connectedWalletLabel
+        : t.statusChips.walletRequired,
       tone: values.walletConnected ? "success" : "error",
     },
     {
@@ -593,7 +687,12 @@ export function buildStatusChips(kind: TransactionKind, values: TransactionFormV
       tone: "warning",
     },
     {
-      label: kind === "deposit" ? t.statusChips.depositCapacity(context.availableAmount.toFixed(0)) : t.statusChips.withdrawalCapacity(context.availableAmount.toFixed(0)),
+      label:
+        kind === "deposit"
+          ? t.statusChips.depositCapacity(context.availableAmount.toFixed(0))
+          : t.statusChips.withdrawalCapacity(
+              context.availableAmount.toFixed(0),
+            ),
       tone: "success",
     },
   ];
@@ -642,9 +741,7 @@ export function getTransactionRecoveryUI(
   const normalized = codeOrMode.toLowerCase() as ErrorMode;
   const copyMap = getRecoveryCopy(t);
   const mode: ErrorMode =
-    normalized in copyMap
-      ? normalized
-      : mapErrorCodeToErrorMode(codeOrMode);
+    normalized in copyMap ? normalized : mapErrorCodeToErrorMode(codeOrMode);
 
   const copy = copyMap[mode] || copyMap.unknown_error;
 
@@ -653,4 +750,3 @@ export function getTransactionRecoveryUI(
     reference: reference || undefined,
   };
 }
-
