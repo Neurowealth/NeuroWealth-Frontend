@@ -29,6 +29,7 @@ Versions are tagged in GitHub Releases and linked from this file.
 - APY alerts, chart export, rebalance preview, and tax-year export (#1411)
 - Test coverage for previously untested hooks and components (#1409, #1341, #1302)
 - WASM/TS spec validation script and repository security policy (#1457, #1414)
+- `?`-triggered keyboard shortcuts cheat-sheet overlay documenting the command palette bindings (#1454)
 
 
 ### Changed
