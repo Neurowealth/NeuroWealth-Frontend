@@ -60,11 +60,21 @@ export const transactionHistoryQuerySchema = z.object({
 
 export const transactionKindSchema = z.enum(["deposit", "withdrawal"]);
 
+export const transactionAssetSchema = z.object({
+  code: z.string().trim().min(1).max(12),
+  issuer: z
+    .string()
+    .trim()
+    .regex(/^G[A-Z2-7]{55}$/)
+    .optional(),
+});
+
 export const transactionFormValuesSchema = z.object({
   amount: z.string().max(32),
   // 56 for a raw G address; federation addresses (name*domain.com) run longer.
   walletAddress: z.string().max(255),
   walletConnected: z.boolean(),
+  asset: transactionAssetSchema.optional(),
 });
 
 export const transactionRequestSchema = z.object({

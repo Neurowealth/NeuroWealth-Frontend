@@ -5,14 +5,18 @@
  * Handles amount and wallet address input with validation.
  */
 
+import { useState } from "react";
 import { useI18n } from "@/contexts/I18nContext";
 import { formatCurrency } from "@/lib/formatters";
 import { joinDescribedBy } from "@/lib/form-validation";
 import {
   TransactionFormValues,
   TransactionKind,
+  WalletAssetOption,
+  getAssetKey,
   getTransactionContext,
   isTransactionWalletAddress,
+  parseAssetKey,
 } from "@/lib/transactions";
 import styles from "../transaction-flow.module.css";
 import { sanitizeAmount } from "../utils/transaction-utils";
@@ -25,6 +29,10 @@ interface TransactionFormStageProps {
   fieldErrors: TransactionFieldErrors;
   isSubmitting: boolean;
   requestMessage: string | null;
+  availableAmount?: number;
+  assetOptions?: WalletAssetOption[];
+  canAddTrustline?: boolean;
+  onAddTrustline?: (asset: { code: string; issuer: string }) => Promise<void>;
   onFieldChange: <K extends keyof TransactionFormValues>(
     field: K,
     value: TransactionFormValues[K],
@@ -33,12 +41,27 @@ interface TransactionFormStageProps {
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
 }
 
+const STELLAR_ISSUER_PATTERN = /^G[A-Z2-7]{55}$/;
+const ASSET_CODE_PATTERN = /^[A-Za-z0-9]{1,12}$/;
+
+function formatAssetOptionLabel(option: WalletAssetOption): string {
+  if (!option.issuer) {
+    return `${option.code} — ${option.balance.toFixed(2)}`;
+  }
+  const shortIssuer = `${option.issuer.slice(0, 4)}...${option.issuer.slice(-4)}`;
+  return `${option.code} (${shortIssuer}) — ${option.balance.toFixed(2)}`;
+}
+
 export function TransactionFormStage({
   kind,
   formValues,
   fieldErrors,
   isSubmitting,
   requestMessage,
+  availableAmount,
+  assetOptions,
+  canAddTrustline = false,
+  onAddTrustline,
   onFieldChange,
   onMaxAmount,
   onSubmit,
@@ -46,6 +69,50 @@ export function TransactionFormStage({
   const { messages } = useI18n();
   const t = messages.transactions;
   const context = getTransactionContext(kind, messages.transactions.domain.context);
+  const effectiveAvailableAmount = availableAmount ?? context.availableAmount;
+  const resolvedAssetOptions: WalletAssetOption[] =
+    assetOptions && assetOptions.length > 0
+      ? assetOptions
+      : [{ key: "XLM", code: "XLM", balance: effectiveAvailableAmount }];
+  const selectedAssetKey = getAssetKey(formValues.asset);
+  const selectedAssetCode = formValues.asset?.code || "XLM";
+
+  const [showTrustlineForm, setShowTrustlineForm] = useState(false);
+  const [trustlineCode, setTrustlineCode] = useState("");
+  const [trustlineIssuer, setTrustlineIssuer] = useState("");
+  const [isAddingTrustline, setIsAddingTrustline] = useState(false);
+  const [trustlineError, setTrustlineError] = useState<string | null>(null);
+  const [trustlineSuccess, setTrustlineSuccess] = useState<string | null>(null);
+
+  async function handleTrustlineSubmit() {
+    if (!onAddTrustline) return;
+    const code = trustlineCode.trim().toUpperCase();
+    const issuer = trustlineIssuer.trim().toUpperCase();
+    if (!ASSET_CODE_PATTERN.test(code) || !STELLAR_ISSUER_PATTERN.test(issuer)) {
+      setTrustlineError(t.form.trustlineInvalid);
+      setTrustlineSuccess(null);
+      return;
+    }
+
+    setIsAddingTrustline(true);
+    setTrustlineError(null);
+    setTrustlineSuccess(null);
+    try {
+      await onAddTrustline({ code, issuer });
+      setTrustlineSuccess(t.form.trustlineAdded.replace("{code}", code));
+      setTrustlineCode("");
+      setTrustlineIssuer("");
+      setShowTrustlineForm(false);
+    } catch (error) {
+      setTrustlineError(
+        error instanceof Error && error.message
+          ? error.message
+          : t.form.trustlineFailed,
+      );
+    } finally {
+      setIsAddingTrustline(false);
+    }
+  }
 
   const amountInputClassName = [
     styles.input,
@@ -74,13 +141,115 @@ export function TransactionFormStage({
     <form className={styles.form} onSubmit={onSubmit}>
       <div className={styles.fieldGroup}>
         <div className={styles.labelRow}>
+          <label className={styles.fieldLabel} htmlFor="asset">
+            {t.form.assetLabel}
+          </label>
+          {canAddTrustline && onAddTrustline ? (
+            <button
+              className={styles.walletToggle}
+              onClick={() => {
+                setShowTrustlineForm((open) => !open);
+                setTrustlineError(null);
+              }}
+              type="button"
+              data-qa="toggle-trustline-button"
+            >
+              {showTrustlineForm ? t.form.cancelTrustline : t.form.addTrustline}
+            </button>
+          ) : null}
+        </div>
+        <select
+          className={styles.input}
+          id="asset"
+          value={selectedAssetKey}
+          onChange={(event) =>
+            onFieldChange("asset", parseAssetKey(event.target.value))
+          }
+          aria-describedby="asset-supporting-copy"
+          data-qa="transaction-asset-select"
+        >
+          {resolvedAssetOptions.map((option) => (
+            <option key={option.key} value={option.key}>
+              {formatAssetOptionLabel(option)}
+            </option>
+          ))}
+        </select>
+        <p id="asset-supporting-copy" className={styles.supportingCopy}>
+          {t.form.assetHint}
+        </p>
+
+        {showTrustlineForm ? (
+          <div className={styles.referenceCard} data-qa="add-trustline-panel">
+            <div className={styles.labelRow}>
+              <label className={styles.fieldLabel} htmlFor="trustline-code">
+                {t.form.trustlineCodeLabel}
+              </label>
+              <input
+                className={styles.input}
+                id="trustline-code"
+                maxLength={12}
+                placeholder={t.form.trustlineCodePlaceholder}
+                value={trustlineCode}
+                onChange={(event) =>
+                  setTrustlineCode(event.target.value.toUpperCase())
+                }
+              />
+            </div>
+            <div className={styles.labelRow}>
+              <label className={styles.fieldLabel} htmlFor="trustline-issuer">
+                {t.form.trustlineIssuerLabel}
+              </label>
+              <input
+                className={styles.input}
+                id="trustline-issuer"
+                maxLength={56}
+                placeholder={t.form.trustlineIssuerPlaceholder}
+                value={trustlineIssuer}
+                onChange={(event) =>
+                  setTrustlineIssuer(event.target.value.toUpperCase().trim())
+                }
+              />
+            </div>
+            <div className={styles.connectRow}>
+              <button
+                className={`${styles.button} ${styles.buttonSecondary}`}
+                disabled={isAddingTrustline}
+                onClick={() => void handleTrustlineSubmit()}
+                type="button"
+                data-qa="submit-trustline-button"
+              >
+                {isAddingTrustline ? t.form.addingTrustline : t.form.submitTrustline}
+              </button>
+            </div>
+            {trustlineError ? (
+              <p
+                className={`${styles.fieldMessage} ${styles.errorMessage}`}
+                role="alert"
+              >
+                {trustlineError}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
+        {trustlineSuccess ? (
+          <p className={`${styles.fieldMessage} ${styles.successMessage}`}>
+            {trustlineSuccess}
+          </p>
+        ) : null}
+      </div>
+
+      <div className={styles.fieldGroup}>
+        <div className={styles.labelRow}>
           <label className={styles.fieldLabel} htmlFor="amount">
             {context.amountLabel}
           </label>
           <span className={styles.fieldHint}>
             {t.form.available.replace(
               "{amount}",
-              formatCurrency(context.availableAmount),
+              selectedAssetCode === "XLM"
+                ? formatCurrency(effectiveAvailableAmount)
+                : `${effectiveAvailableAmount.toFixed(2)} ${selectedAssetCode}`,
             )}
           </span>
         </div>

@@ -598,3 +598,135 @@ test("useTransactionFlow — propagates stored strategy preference into context,
   assert.equal(liveHook.result.current.pending?.quote.strategyLabel, "Growth");
   assert.equal(sentBodies[1]?.strategyLabel, "Growth");
 });
+
+test("useTransactionFlow — loads wallet trustline balances, updates availableAmount & max on asset selection, and wires sendPayment on deposit confirm (#1432)", async () => {
+  const usdcIssuer = "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN";
+  const sentPayments: Array<Record<string, unknown>> = [];
+  const sentBodies: Array<Record<string, unknown>> = [];
+
+  globalThis.fetch = async (_input, init) => {
+    const parsed = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+    sentBodies.push(parsed);
+    const activeQuote: TransactionQuote = {
+      ...quote,
+      amount: 50,
+      asset: { code: "USDC", issuer: usdcIssuer },
+    };
+    if (parsed.intent === "submit") {
+      return new Response(
+        JSON.stringify({
+          success: true,
+          data: {
+            pending: {
+              kind: activeQuote.kind,
+              reference: activeQuote.reference,
+              nextStatus: "success",
+              completionDelayMs: 1600,
+              statusLabel: "Pending on Stellar",
+              message: "Submitting deposit",
+              failureReason: null,
+              quote: activeQuote,
+            },
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }
+    return new Response(
+      JSON.stringify({ success: true, data: { quote: activeQuote } }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    );
+  };
+
+  const { result } = renderFlowHook(() =>
+    useTransactionFlow({
+      searchParams: makeSearchParams({ theme: "light", kind: "deposit" }),
+      router: makeRouter(),
+      isSandboxMode: false,
+      scenario: "success",
+      tDomain,
+      walletOverride: {
+        connected: true,
+        balances: [
+          { balance: "120.0000000", asset_type: "native" },
+          {
+            balance: "250.5000000",
+            asset_type: "credit_alphanum4",
+            asset_code: "USDC",
+            asset_issuer: usdcIssuer,
+          },
+        ],
+        sendPayment: async (opts) => {
+          sentPayments.push(opts as unknown as Record<string, unknown>);
+          return {} as never;
+        },
+      },
+    }),
+  );
+
+  assert.equal(result.current.assetOptions.length, 2);
+  assert.equal(result.current.context.availableAmount, 120);
+
+  act(() => {
+    result.current.updateField("asset", { code: "USDC", issuer: usdcIssuer });
+  });
+
+  assert.equal(result.current.context.availableAmount, 250.5);
+
+  act(() => {
+    result.current.handleMaxAmount();
+  });
+  assert.equal(result.current.formValues.amount, "250.50");
+
+  act(() => {
+    result.current.updateField("amount", "50");
+  });
+
+  await act(async () => {
+    await result.current.submitReview?.();
+  });
+  assert.equal(result.current.stage, "confirm");
+
+  await act(async () => {
+    await result.current.handleConfirm?.();
+  });
+  assert.equal(sentPayments.length, 1);
+  assert.deepEqual(sentPayments[0]?.asset, { code: "USDC", issuer: usdcIssuer });
+  assert.equal(sentPayments[0]?.amount, "50");
+  assert.equal(result.current.stage, "pending");
+});
+
+test("useTransactionFlow — handleAddTrustline calls wallet.addTrustline and selects the newly trusted asset (#1432)", async () => {
+  const usdcIssuer = "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN";
+  const addedAssets: Array<{ code: string; issuer: string }> = [];
+
+  const { result } = renderFlowHook(() =>
+    useTransactionFlow({
+      searchParams: makeSearchParams({ theme: "light", kind: "deposit" }),
+      router: makeRouter(),
+      isSandboxMode: false,
+      scenario: "success",
+      tDomain,
+      walletOverride: {
+        connected: true,
+        balances: [{ balance: "100.0000000", asset_type: "native" }],
+        addTrustline: async (asset) => {
+          addedAssets.push(asset);
+          return {} as never;
+        },
+      },
+    }),
+  );
+
+  assert.equal(result.current.canAddTrustline, true);
+
+  await act(async () => {
+    await result.current.handleAddTrustline({ code: "usdc", issuer: usdcIssuer });
+  });
+
+  assert.deepEqual(addedAssets, [{ code: "USDC", issuer: usdcIssuer }]);
+  assert.deepEqual(result.current.formValues.asset, {
+    code: "USDC",
+    issuer: usdcIssuer,
+  });
+});

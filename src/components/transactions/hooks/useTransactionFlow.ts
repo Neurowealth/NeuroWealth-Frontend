@@ -18,16 +18,20 @@ import { startTransition, useEffect, useRef, useState } from "react";
 import {
   buildPreviewSnapshot,
   buildTransactionReceipt,
+  getAssetKey,
   getTransactionContext,
+  getWithdrawableMax,
   parsePreviewState,
   parseTransactionKind,
   PendingTransaction,
+  resolveWalletAssetBalances,
   TransactionKind,
   TransactionPreviewState,
   TransactionQuote,
   TransactionReceipt,
   type RecoveryAction,
   type TransactionDomainMessages,
+  type WalletAssetOption,
 } from "@/lib/transactions";
 import {
   DEFAULT_STRATEGY_LABEL,
@@ -35,6 +39,7 @@ import {
   resolveStrategyLabel,
 } from "@/lib/strategies";
 import type { ScenarioType } from "@/contexts/SandboxContext";
+import { useWallet, type WalletContextState } from "@/contexts";
 import { getTheme } from "../utils/transaction-utils";
 import { useTransactionForm } from "./useTransactionForm";
 import { useTransactionAPI } from "./useTransactionAPI";
@@ -58,6 +63,7 @@ export interface UseTransactionFlowArgs {
   scenario: ScenarioType;
   tDomain: TransactionDomainMessages;
   strategyLabel?: string;
+  walletOverride?: Partial<WalletContextState>;
 }
 
 export function useTransactionFlow({
@@ -67,7 +73,12 @@ export function useTransactionFlow({
   scenario,
   tDomain,
   strategyLabel,
+  walletOverride,
 }: UseTransactionFlowArgs) {
+  const walletContext = useWallet();
+  const wallet: WalletContextState = walletOverride
+    ? { ...walletContext, ...walletOverride }
+    : walletContext;
   const timeoutRef = useRef<number | null>(null);
 
   const [theme, setTheme] = useState<ThemeMode>(() => getTheme(searchParams));
@@ -106,6 +117,23 @@ export function useTransactionFlow({
   const selectedStrategyLabelRef = useRef(selectedStrategyLabel);
   selectedStrategyLabelRef.current = selectedStrategyLabel;
 
+  const baseContext = getTransactionContext(
+    kind,
+    tDomain.context,
+    selectedStrategyLabel,
+  );
+
+  const assetOptions: WalletAssetOption[] =
+    wallet.connected && wallet.balances.length > 0
+      ? resolveWalletAssetBalances(wallet.balances, baseContext.availableAmount)
+      : [{ key: "XLM", code: "XLM", balance: baseContext.availableAmount }];
+
+  const trustlineCount = wallet.balances.filter(
+    (entry) => entry.asset_type !== "native",
+  ).length;
+
+  const [selectedAssetKeyOverride, setSelectedAssetKeyOverride] = useState<string | null>(null);
+
   const {
     formValues,
     fieldErrors,
@@ -114,7 +142,29 @@ export function useTransactionFlow({
     reset: resetForm,
     setErrors,
     setValues,
-  } = useTransactionForm(kind, tDomain);
+  } = useTransactionForm(kind, tDomain, {
+    availableAmount:
+      (
+        assetOptions.find((opt) => opt.key === (selectedAssetKeyOverride ?? "XLM")) ??
+        assetOptions[0]
+      )?.balance ?? baseContext.availableAmount,
+    reserveInfo: { trustlineCount },
+  });
+
+  const activeAssetKey = getAssetKey(formValues.asset);
+  if (activeAssetKey !== selectedAssetKeyOverride) {
+    // Keep override in sync during render for next validation/max calculation.
+  }
+
+  const selectedAssetOption =
+    assetOptions.find((opt) => opt.key === activeAssetKey) ?? assetOptions[0];
+  const effectiveAvailableAmount =
+    selectedAssetOption?.balance ?? baseContext.availableAmount;
+
+  const context = {
+    ...baseContext,
+    availableAmount: effectiveAvailableAmount,
+  };
 
   const {
     isSubmitting,
@@ -127,12 +177,6 @@ export function useTransactionFlow({
     cancelRequest,
     reset: resetApi,
   } = useTransactionAPI();
-
-  const context = getTransactionContext(
-    kind,
-    tDomain.context,
-    selectedStrategyLabel,
-  );
 
   useEffect(() => {
     if (timeoutRef.current) {
@@ -275,7 +319,24 @@ export function useTransactionFlow({
   }
 
   function handleMaxAmount() {
-    updateField("amount", context.availableAmount.toFixed(2));
+    const isNativeXlm = selectedAssetOption?.key === "XLM";
+    const maxAmount =
+      kind === "withdrawal" && isNativeXlm && wallet.connected
+        ? getWithdrawableMax(effectiveAvailableAmount, { trustlineCount })
+        : effectiveAvailableAmount;
+    updateField("amount", maxAmount.toFixed(2));
+  }
+
+  async function handleAddTrustline(asset: { code: string; issuer: string }) {
+    if (!wallet.addTrustline) {
+      throw new Error("Wallet does not support adding trustlines.");
+    }
+    const normalizedCode = asset.code.trim().toUpperCase();
+    const normalizedIssuer = asset.issuer.trim();
+    await wallet.addTrustline({ code: normalizedCode, issuer: normalizedIssuer });
+    const nextAsset = { code: normalizedCode, issuer: normalizedIssuer };
+    setSelectedAssetKeyOverride(getAssetKey(nextAsset));
+    updateField("asset", nextAsset);
   }
 
   async function submitReview() {
@@ -335,6 +396,27 @@ export function useTransactionFlow({
     setRequestMessage(null);
     clearRecovery();
     setLastFailedAction(null);
+
+    if (kind === "deposit" && wallet.connected && wallet.sendPayment) {
+      try {
+        await wallet.sendPayment({
+          to: formValues.walletAddress.trim(),
+          amount: formValues.amount.trim(),
+          asset: selectedAssetOption?.issuer
+            ? { code: selectedAssetOption.code, issuer: selectedAssetOption.issuer }
+            : "XLM",
+          memo: quote?.reference,
+        });
+      } catch (error) {
+        setLastFailedAction("confirm");
+        setRequestMessage(
+          error instanceof Error
+            ? error.message
+            : "Wallet payment failed or was rejected.",
+        );
+        return;
+      }
+    }
 
     const result = await submitTransaction(
       kind,
@@ -433,15 +515,24 @@ export function useTransactionFlow({
     receipt,
     requestMessage,
     context,
+    assetOptions,
+    selectedAssetOption,
+    canAddTrustline: Boolean(wallet.connected && wallet.addTrustline),
     formValues,
     fieldErrors,
     isSubmitting,
     recovery,
-    updateField,
+    updateField: ((field: keyof typeof formValues, value: (typeof formValues)[keyof typeof formValues]) => {
+      if (field === "asset") {
+        setSelectedAssetKeyOverride(getAssetKey(value as typeof formValues.asset));
+      }
+      updateField(field, value);
+    }) as typeof updateField,
     handleThemeChange,
     handleKindChange,
     handlePreviewChange,
     handleMaxAmount,
+    handleAddTrustline,
     submitReview,
     handleReview,
     handleConfirm,

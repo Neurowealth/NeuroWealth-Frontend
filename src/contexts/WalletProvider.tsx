@@ -18,8 +18,7 @@ import {
   Memo,
   BASE_FEE,
 } from "@stellar/stellar-sdk";
-import { ISupportedWallet } from "@creit.tech/stellar-wallets-kit";
-import { kit } from "@/lib/stellar-wallet-kit";
+import type { ISupportedWallet } from "@creit.tech/stellar-wallets-kit";
 import {
   clearPersistedWalletState,
   persistWalletState,
@@ -64,6 +63,7 @@ export interface WalletContextState {
   connect: () => Promise<void>;
   disconnect: () => void;
   refreshBalances: () => Promise<void>;
+  addTrustline?: (asset: { code: string; issuer: string }) => Promise<Horizon.HorizonApi.SubmitTransactionResponse>;
   sendPayment?: (
     opts: PaymentOptions,
   ) => Promise<Horizon.HorizonApi.SubmitTransactionResponse>;
@@ -116,6 +116,7 @@ export function WalletProvider({
 
   const connect = useCallback(async () => {
     try {
+      const { kit } = await import("@/lib/stellar-wallet-kit");
       const currentKit = kit();
 
       await currentKit.openModal({
@@ -168,6 +169,7 @@ export function WalletProvider({
 
   const disconnect = useCallback(async () => {
     try {
+      const { kit } = await import("@/lib/stellar-wallet-kit");
       await kit().disconnect();
       setConnected(false);
       setPublicKey(undefined);
@@ -268,6 +270,51 @@ export function WalletProvider({
     [publicKey, connected, server, network, refreshBalances],
   );
 
+  const addTrustline = useCallback(
+    async (assetDetails: { code: string; issuer: string }) => {
+      if (!publicKey || !connected) {
+        throw new Error("Wallet not connected");
+      }
+
+      const code = assetDetails.code.trim();
+      const issuer = assetDetails.issuer.trim();
+      if (!code || !issuer) {
+        throw new Error("Asset code and issuer are required");
+      }
+
+      try {
+        const account = await server.loadAccount(publicKey);
+        const transaction = new TransactionBuilder(account, {
+          fee: BASE_FEE,
+          networkPassphrase: network,
+        })
+          .addOperation(
+            Operation.changeTrust({ asset: new Asset(code, issuer) }),
+          )
+          .setTimeout(30)
+          .build();
+
+        const { signTransaction } = await import("@/lib/stellar-wallet-kit");
+        const signedTxXdr = await signTransaction({
+          unsignedTransaction: transaction.toXDR(),
+          address: publicKey,
+        });
+        const signedTransaction = TransactionBuilder.fromXDR(
+          signedTxXdr,
+          network,
+        );
+        const result = await server.submitTransaction(signedTransaction);
+
+        await refreshBalances();
+        return result;
+      } catch (error) {
+        logger.error("Failed to add Stellar trustline", error);
+        throw error;
+      }
+    },
+    [publicKey, connected, server, network, refreshBalances],
+  );
+
   useEffect(() => {
     const autoReconnect = async () => {
       if (typeof window === "undefined") return;
@@ -275,7 +322,8 @@ export function WalletProvider({
       const outcome = await attemptWalletRestore({
         readPersisted: readPersistedWalletState,
         resolveKitAddress: async (providerId) => {
-          const currentKit = kit();
+          const { kit } = await import("@/lib/stellar-wallet-kit");
+      const currentKit = kit();
           currentKit.setWallet(providerId);
           const { address } = await currentKit.getAddress();
           return address;
@@ -328,6 +376,7 @@ export function WalletProvider({
       connect,
       disconnect,
       refreshBalances,
+      addTrustline: connected ? addTrustline : undefined,
       sendPayment: connected ? sendPayment : undefined,
     }),
     [
@@ -341,6 +390,7 @@ export function WalletProvider({
       connect,
       disconnect,
       refreshBalances,
+      addTrustline,
       sendPayment,
     ],
   );
