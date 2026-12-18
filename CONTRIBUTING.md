@@ -14,7 +14,7 @@ Do not commit `package-lock.json` or `npm-shrinkwrap.json`. `yarn.lock` is the c
 ## Getting started
 
 ```bash
-yarn install   # installs deps and activates Husky pre-commit hook
+yarn install   # installs deps and activates Husky git hooks (pre-commit lint, pre-push typecheck)
 yarn dev       # start local dev server at http://localhost:3000
 ```
 
@@ -89,28 +89,32 @@ import { WalletProvider } from "@/contexts/WalletProvider";
 **Design tokens** — add new color/spacing tokens to `src/app/globals.css` (`@theme`),
 not to `tailwind.config.ts`.
 
-## Optional: pre-commit lint (lint-staged + Husky)
+## Git hooks (Husky + lint-staged)
 
-`yarn lint` is the CI gate. Husky is already wired up — after `yarn install` the
-pre-commit hook runs `yarn lint-staged`, linting only your staged files.
+`yarn lint` and `yarn typecheck` are CI gates. Husky is already wired up — after `yarn install`,
+two local git hooks are active automatically:
 
-Skip the hook when needed:
+- **`pre-commit`** (`.husky/pre-commit`): runs `yarn lint-staged`, linting only your staged JS/TS files for fast commit feedback.
+- **`pre-push`** (`.husky/pre-push`): runs `yarn typecheck` (`tsc --noEmit`), catching TypeScript errors locally before pushing to CI.
+
+Skip a hook when needed:
 
 ```bash
 git commit --no-verify -m "wip: skip pre-commit"
+git push --no-verify
 ```
 
 See the [Dependency note](#dependency-note) below — no extra install required.
 
 <details>
-<summary>Verifying the hook (QA steps)</summary>
+<summary>Verifying the hooks (QA steps)</summary>
 
 1. `yarn install` — the `prepare` script activates Husky automatically.
-2. Stage a `.ts` or `.tsx` file: `git add src/some-file.ts`
-3. `git commit -m "test: lint-staged check"`
-4. Expected: ESLint runs on staged files only. Auto-fixable issues are corrected
-   and re-staged; unfixable violations abort the commit with a clear error.
-5. Confirm CI still passes independently — `yarn lint` runs the full repo.
+2. **Pre-commit**: stage a `.ts` or `.tsx` file (`git add src/some-file.ts`) and run `git commit -m "test: lint-staged check"`.
+   - Expected: ESLint runs on staged files only. Auto-fixable issues are corrected and re-staged; unfixable violations abort the commit with a clear error.
+3. **Pre-push**: run `git push` (or invoke `.husky/pre-push` directly) on a branch with a TypeScript error.
+   - Expected: `yarn typecheck` runs and aborts the push if any type errors exist.
+4. Confirm CI still passes independently — `yarn lint` and `yarn typecheck` run across the full repo in `frontend-ci.yml`.
 
 </details>
 
