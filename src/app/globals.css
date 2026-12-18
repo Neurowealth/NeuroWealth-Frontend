@@ -53,7 +53,8 @@
   --color-surface-elevated: #1F2937;
   --color-text-primary: #F8FAFC;
   --color-text-secondary: #9CA3AF;
-  --color-text-muted: #6B7280;
+  /* #8B95A5 clears WCAG AA 4.5:1 on --color-surface (#1452) */
+  --color-text-muted: #8B95A5;
 }
 
 :root {
