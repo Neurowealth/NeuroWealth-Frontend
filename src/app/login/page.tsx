@@ -1,7 +1,7 @@
 "use client";
 
-import { isValidRedirect } from "./utils";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { resolvePostLoginRedirect } from "./utils";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/contexts";
 import { MAIN_CONTENT_LANDMARK_ID } from "@/lib/app-landmarks";
@@ -20,8 +20,7 @@ function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   
-  const rawFrom = searchParams.get("from") ?? "/dashboard";
-  const from = isValidRedirect(rawFrom) ? rawFrom : "/dashboard";
+  const from = resolvePostLoginRedirect(searchParams.get("from"));
 
   const [state, setState] = useState<LoginState>("idle");
   const [email, setEmail] = useState("");
@@ -30,9 +29,29 @@ function LoginContent() {
   const [emailError, setEmailError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const hasRedirectedRef = useRef(false);
+  const submitDelayRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isMountedRef = useRef(true);
 
   useEffect(() => {
-    if (!loading && user) {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (submitDelayRef.current !== null) {
+        clearTimeout(submitDelayRef.current);
+        submitDelayRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      hasRedirectedRef.current = false;
+      return;
+    }
+
+    if (!loading && !hasRedirectedRef.current) {
+      hasRedirectedRef.current = true;
       router.replace(from);
     }
   }, [loading, user, router, from]);
@@ -70,25 +89,33 @@ function LoginContent() {
 
       setState("loading");
       try {
-        await new Promise((r) => setTimeout(r, 900));
+        await new Promise<void>((resolve) => {
+          submitDelayRef.current = setTimeout(() => {
+            submitDelayRef.current = null;
+            resolve();
+          }, 900);
+        });
+        if (!isMountedRef.current) return;
+
         // Mock: treat demo credentials as valid
         if (
           email === "demo@neurowealth.app" ||
           password === "demo123"
         ) {
           await signIn(email, password);
+          if (!isMountedRef.current) return;
           setState("success");
-          setTimeout(() => router.replace(from), 800);
         } else {
           setState("error");
           setFormError("Invalid credentials. Try demo@neurowealth.app / demo123.");
         }
       } catch {
+        if (!isMountedRef.current) return;
         setState("error");
         setFormError("Sign-in failed. Please try again.");
       }
     },
-    [email, password, signIn, router, from, validate],
+    [email, password, signIn, validate],
   );
 
   const handleDemoFill = () => {
