@@ -136,3 +136,13 @@ test("TransactionFlow renders the selected strategy label on confirm quote and c
   assert.equal(view.getAllByText("Conservative").length, 2);
   assert.equal(view.queryByText("Balanced"), null);
 });
+
+test("TransactionFlow renders asset selector with XLM default (#1432)", (t) => {
+  t.after(cleanup);
+  const view = renderTransactionFlow();
+  const assetSelect = view.getByLabelText(/^Asset$/i) as HTMLSelectElement;
+
+  assert.ok(assetSelect);
+  assert.equal(assetSelect.value, "XLM");
+  assert.ok(assetSelect.options.length >= 1);
+});

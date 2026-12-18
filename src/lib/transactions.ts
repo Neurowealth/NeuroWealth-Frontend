@@ -53,16 +53,30 @@ export interface TransactionRecoveryUI {
   supportEmail?: string;
 }
 
+export interface TransactionAssetSelection {
+  code: string;
+  issuer?: string;
+}
+
+export interface WalletAssetOption {
+  key: string;
+  code: string;
+  issuer?: string;
+  balance: number;
+}
+
 export interface TransactionFormValues {
   amount: string;
   walletAddress: string;
   walletConnected: boolean;
+  asset?: TransactionAssetSelection;
 }
 
 export interface TransactionFieldErrors {
   amount?: string;
   walletAddress?: string;
   walletConnected?: string;
+  asset?: string;
   form?: string;
 }
 
@@ -77,6 +91,7 @@ export interface TransactionQuote {
   walletLabel: string;
   strategyLabel: string;
   estimatedSettlement: string;
+  asset?: TransactionAssetSelection;
 }
 
 export interface PendingTransaction {
@@ -350,6 +365,7 @@ export function getDefaultTransactionValues(
       amount: "",
       walletAddress: DESTINATION_WALLET,
       walletConnected: true,
+      asset: { code: "XLM" },
     };
   }
 
@@ -357,7 +373,78 @@ export function getDefaultTransactionValues(
     amount: "",
     walletAddress: DEPOSIT_WALLET.address,
     walletConnected: true,
+    asset: { code: "XLM" },
   };
+}
+
+export function getAssetKey(asset?: TransactionAssetSelection): string {
+  if (!asset || !asset.code || asset.code === "XLM" || !asset.issuer) {
+    return "XLM";
+  }
+  return `${asset.code}:${asset.issuer}`;
+}
+
+export function parseAssetKey(key: string): TransactionAssetSelection {
+  const trimmed = key.trim();
+  if (!trimmed || trimmed === "XLM") {
+    return { code: "XLM" };
+  }
+  const sepIndex = trimmed.indexOf(":");
+  if (sepIndex <= 0) {
+    return { code: trimmed };
+  }
+  const code = trimmed.slice(0, sepIndex).trim();
+  const issuer = trimmed.slice(sepIndex + 1).trim();
+  return issuer ? { code, issuer } : { code };
+}
+
+export function resolveWalletAssetBalances(
+  balances: ReadonlyArray<{
+    balance: string;
+    asset_type: string;
+    asset_code?: string;
+    asset_issuer?: string;
+  }>,
+  fallbackXlmBalance?: number,
+): WalletAssetOption[] {
+  const options: WalletAssetOption[] = [];
+  const seen = new Set<string>();
+
+  for (const entry of balances) {
+    const parsedBalance = Number.parseFloat(entry.balance);
+    const balance = Number.isFinite(parsedBalance) && parsedBalance >= 0 ? parsedBalance : 0;
+
+    if (entry.asset_type === "native") {
+      if (!seen.has("XLM")) {
+        seen.add("XLM");
+        options.push({ key: "XLM", code: "XLM", balance });
+      }
+      continue;
+    }
+
+    const code = entry.asset_code?.trim();
+    const issuer = entry.asset_issuer?.trim();
+    if (!code || !issuer) continue;
+
+    const key = `${code}:${issuer}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      options.push({ key, code, issuer, balance });
+    }
+  }
+
+  if (!seen.has("XLM")) {
+    options.unshift({
+      key: "XLM",
+      code: "XLM",
+      balance:
+        typeof fallbackXlmBalance === "number" && Number.isFinite(fallbackXlmBalance)
+          ? fallbackXlmBalance
+          : 0,
+    });
+  }
+
+  return options;
 }
 
 export function parseAmount(value: string): number {
@@ -410,15 +497,23 @@ export function validateTransactionValues(
   values: TransactionFormValues,
   t: TransactionDomainMessages,
   reserveInfo?: AccountReserveInfo,
+  availableAmountOverride?: number,
 ): TransactionFieldErrors {
   const context = getTransactionContext(kind, t.context);
+  const effectiveAvailableAmount =
+    typeof availableAmountOverride === "number" &&
+    Number.isFinite(availableAmountOverride) &&
+    availableAmountOverride >= 0
+      ? availableAmountOverride
+      : context.availableAmount;
   const amount = parseAmount(values.amount);
   const errors: TransactionFieldErrors = {};
 
+  const isNativeXlm = !values.asset?.issuer && (!values.asset?.code || values.asset.code === "XLM");
   const withdrawableMax =
-    kind === "withdrawal"
-      ? getWithdrawableMax(context.availableAmount, reserveInfo)
-      : context.availableAmount;
+    kind === "withdrawal" && isNativeXlm
+      ? getWithdrawableMax(effectiveAvailableAmount, reserveInfo)
+      : effectiveAvailableAmount;
 
   if (!values.walletConnected) {
     errors.walletConnected =
@@ -436,12 +531,12 @@ export function validateTransactionValues(
       kind === "deposit"
         ? t.validation.minDeposit(context.minAmount)
         : t.validation.minWithdrawal(context.minAmount);
-  } else if (amount > context.availableAmount) {
+  } else if (amount > effectiveAvailableAmount) {
     errors.amount =
       kind === "deposit"
-        ? t.validation.fundingAvailable(context.availableAmount.toFixed(2))
-        : t.validation.withdrawAvailable(context.availableAmount.toFixed(2));
-  } else if (kind === "withdrawal" && amount > withdrawableMax) {
+        ? t.validation.fundingAvailable(effectiveAvailableAmount.toFixed(2))
+        : t.validation.withdrawAvailable(effectiveAvailableAmount.toFixed(2));
+  } else if (kind === "withdrawal" && isNativeXlm && amount > withdrawableMax) {
     // Within the balance, but would leave the account below Stellar's minimum reserve.
     errors.amount = t.validation.reserveBreach(
       withdrawableMax.toFixed(2),
@@ -486,6 +581,7 @@ export function buildTransactionQuote(
     walletLabel: context.walletLabel,
     strategyLabel: context.strategyLabel,
     estimatedSettlement: context.settlementLabel,
+    ...(values.asset ? { asset: values.asset } : {}),
   };
 }
 

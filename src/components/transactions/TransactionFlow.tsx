@@ -40,6 +40,8 @@ export function TransactionFlow({ strategyLabel }: TransactionFlowProps = {}) {
     receipt,
     requestMessage,
     context,
+    assetOptions,
+    canAddTrustline,
     formValues,
     fieldErrors,
     isSubmitting,
@@ -49,6 +51,7 @@ export function TransactionFlow({ strategyLabel }: TransactionFlowProps = {}) {
     handleKindChange,
     handlePreviewChange,
     handleMaxAmount,
+    handleAddTrustline,
     handleReview,
     handleConfirm,
     handleRecoveryAction,
@@ -237,6 +240,10 @@ export function TransactionFlow({ strategyLabel }: TransactionFlowProps = {}) {
                   fieldErrors={fieldErrors}
                   isSubmitting={isSubmitting}
                   requestMessage={requestMessage}
+                  availableAmount={context.availableAmount}
+                  assetOptions={assetOptions}
+                  canAddTrustline={canAddTrustline}
+                  onAddTrustline={handleAddTrustline}
                   onFieldChange={updateField}
                   onMaxAmount={handleMaxAmount}
                   onSubmit={handleReview}
@@ -299,7 +306,10 @@ export function TransactionFlow({ strategyLabel }: TransactionFlowProps = {}) {
                     <span
                       className={`${styles.asideValue} ${styles.asideValueMono}`}
                     >
-                      {formatCurrency(context.availableAmount)}
+                      {!formValues.asset?.issuer &&
+                      (!formValues.asset?.code || formValues.asset.code === "XLM")
+                        ? formatCurrency(context.availableAmount)
+                        : `${context.availableAmount.toFixed(2)} ${formValues.asset.code}`}
                     </span>
                   </div>
                   <div className={styles.asideItem}>
