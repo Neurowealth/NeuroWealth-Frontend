@@ -25,6 +25,11 @@ Versions are tagged in GitHub Releases and linked from this file.
 - Preview endpoint caching (#716; #753)
 - Initial release hygiene: `CHANGELOG.md` and its process, optional lint-staged setup, POST body/JSON validation, and safe-area CTA/navigation padding (#164, #165, #166, #168)
 - Regression coverage for preview cache headers, privacy and cookie-consent settings, role adaptation, notification preferences, release-checklist flows, transaction forms, debounce behavior, and wallet/UI accessibility (#833, #834, #836, #837, #844, #846, #847)
+- Strategy history, projected impact, recurring deposits, and multi-wallet RFC (#1410)
+- APY alerts, chart export, rebalance preview, and tax-year export (#1411)
+- Test coverage for previously untested hooks and components (#1409, #1341, #1302)
+- WASM/TS spec validation script and repository security policy (#1457, #1414)
+
 
 ### Changed
 - Refactored wallet connection handling, accessibility, and UI states to align with shared design tokens (#1060)
@@ -45,6 +50,10 @@ Versions are tagged in GitHub Releases and linked from this file.
 - Added shared cross-tab storage synchronization and stale-response protection for settings and async state (#846, #847)
 - Upgraded Next.js and `eslint-config-next` to 14.2.35 to address the middleware authentication bypass advisory (#896)
 - Added a light-mode surface to the command palette while preserving the dark-mode presentation (#885)
+- Formatters now follow the saved display locale and currency (#1298)
+- DataTable JSON request validation and behavior improvements (#1339)
+- Design token documentation kept in sync with `globals.css` with a drift test (#1328)
+
 
 ### Fixed
 - Timestamps from `formatTimestamp()` / `formatSyncLabel()` now include the year; French transaction `domain` copy is translated (with a test that fails on untranslated values); an unset `NEXT_PUBLIC_DEMO_SEED` is documented as using `DEFAULT_SEED` (#1279, #1280, #1281)
@@ -77,6 +86,32 @@ Versions are tagged in GitHub Releases and linked from this file.
 - Command palette focus is trapped and uses the shared `z-modal` tier (#881, #882, #896)
 - Wallet connection DOM mutation, observer scope, amount parsing, and selectable-card accessibility gaps (#877, #878, #879, #880, #895)
 - Replaced StrategyList's hand-rolled status colors with shared Badge variants and corrected the misleading PreferenceToggle test comment (#883, #884)
+- Light-mode theming for Pagination/FilterChips and datetime components, with DatePicker/DateRangePicker/TimePicker tests (#1413, #1412)
+- CSP allowlist, stale issue references, and onboarding i18n corrections (#1412)
+- Demo scenario validation consistency in portfolio and transactions; mock history status contradictions resolved (#1357, #1355)
+- Keyboard skip-link target restored in demo routes (#1356)
+- Landing section links resolved from the dashboard; HeroActions connected to global wallet state (#1354, #1352)
+- Tailwind v4 configuration loading (#1353)
+- Body scroll lock preserved across nested overlays; wallet modal customization persists across openings (#1351, #1350)
+- Skeletons use CSS-module classes instead of bare global names (#1349)
+- Connect Wallet disabled outside WalletProvider with an explicit reason (#1348)
+- Missing charts barrel export added and docs import paths verified (#1347)
+- Defined success badge colors used consistently (#1346)
+- Accessibility: status badge labels, duplicate step live region, and pagination fixes (#1344)
+- Active strategy label propagated into quotes and contexts (#1342)
+- Transaction recovery, wallet feedback, and production diagnostics (#1338)
+- Input hint/error linked via `aria-describedby` and `useId` (#1331)
+- Realtime stream clock seeding, locale-change preview refresh, and min-deposit validation (#1330)
+- Logger message PII scrubbing, `matchMedia` guard, cookie storage guard, and sandbox state validation (#1329)
+- Diagnostics panel gated on opt-in build flag and admin role with env/log redaction (#1327)
+- Audit load failure now renders an error state with retry (#1326)
+- i18n storage failure path (#1325)
+- Timestamp year, French transaction copy, and seed documentation (#1304)
+- Keyboard menu navigation, segmented control semantics, and dialog/route tests (#1300)
+- Mock data, debounce, and rate-limit bugs (#1299)
+- Cross-tab storage clear sync on auth (#1297)
+- Concurrent notification updates (#1296)
+
 
 ### Removed
 - Removed unused `matchesPattern` validator (#973)
@@ -109,9 +144,12 @@ Versions are tagged in GitHub Releases and linked from this file.
 - CI and Playwright contribution steps, provider tree, route folders, security reporting, and public environment variables were reconciled (#708, #709, #710, #711, #763, #764, #839, #845, #893)
 - Chart accessibility recommendations were verified and marked resolved (#888, #892)
 - Pull request and npm audit policy documentation were refreshed for the current repository state (#890, #894, #896)
+- Security policy for vulnerability reporting (#1414)
+- WASM and TypeScript spec comparison script documented (#1457)
+
 
 ### Process
 - Release notes remain manual Keep a Changelog entries under the single, date-free `[Unreleased]` section.
 - Given recurring staleness across audit cycles, release automation (such as Changesets or Release Please) is strongly recommended for upcoming releases to automate changelog maintenance from merged PRs.
-- This refresh records merged work through PR #1063 as well as issues #999, #1000, #1001, and #1002.
+- This refresh records merged work through PR #1457 (previously documented through #1281).
 - Each PR that ships user-visible changes should add an entry here; maintainers fold `[Unreleased]` into a versioned section on release.
