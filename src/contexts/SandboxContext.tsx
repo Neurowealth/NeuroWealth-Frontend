@@ -54,6 +54,38 @@ export function validateScenarioState(parsed: unknown): ScenarioState {
 
 const SANDBOX_STORAGE_KEY = STORAGE_KEYS.SANDBOX_SCENARIOS;
 
+export function readStoredScenarios(): ScenarioState {
+  if (typeof window === "undefined") {
+    return { ...defaultScenarios };
+  }
+
+  try {
+    const saved = window.localStorage.getItem(SANDBOX_STORAGE_KEY);
+    if (!saved) {
+      return { ...defaultScenarios };
+    }
+    const parsed: unknown = JSON.parse(saved);
+    return validateScenarioState(parsed);
+  } catch (e) {
+    logger.error("Failed to load sandbox scenarios", e);
+    return { ...defaultScenarios };
+  }
+}
+
+export function writeStoredScenarios(scenarios: ScenarioState): boolean {
+  if (typeof window === "undefined") {
+    return false;
+  }
+
+  try {
+    window.localStorage.setItem(SANDBOX_STORAGE_KEY, JSON.stringify(scenarios));
+    return true;
+  } catch (e) {
+    logger.warn("Failed to persist sandbox scenarios", e);
+    return false;
+  }
+}
+
 const SandboxContext = createContext<SandboxContextType | undefined>(undefined);
 
 export function useSandbox() {
@@ -78,24 +110,14 @@ export function SandboxProvider({ children }: SandboxProviderProps) {
   useEffect(() => {
     setIsClient(true);
     if (isSandboxMode) {
-      // Load saved scenarios from localStorage
-      const saved = localStorage.getItem(SANDBOX_STORAGE_KEY);
-      if (saved) {
-        try {
-          const parsed: unknown = JSON.parse(saved);
-          setScenarios(validateScenarioState(parsed));
-        } catch (e) {
-          logger.error("Failed to load sandbox scenarios", e);
-          setScenarios(defaultScenarios);
-        }
-      }
+      setScenarios(readStoredScenarios());
     }
   }, [isSandboxMode]);
 
   useEffect(() => {
     // Save scenarios to localStorage
     if (isClient && isSandboxMode) {
-      localStorage.setItem(SANDBOX_STORAGE_KEY, JSON.stringify(scenarios));
+      writeStoredScenarios(scenarios);
     }
   }, [scenarios, isClient, isSandboxMode]);
 
@@ -111,7 +133,7 @@ export function SandboxProvider({ children }: SandboxProviderProps) {
 
   const resetAllScenarios = useCallback(() => {
     if (isSandboxMode) {
-      setScenarios(defaultScenarios);
+      setScenarios({ ...defaultScenarios });
     }
   }, [isSandboxMode]);
 

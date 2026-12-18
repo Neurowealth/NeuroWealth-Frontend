@@ -3,16 +3,15 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
-import { STORAGE_KEYS } from "@/lib/storage-keys";
-import { logger } from "@/lib/logger";
+import {
+  defaultScenarios,
+  readStoredScenarios,
+  writeStoredScenarios,
+  type ModuleType,
+  type ScenarioState,
+  type ScenarioType,
+} from "@/contexts/SandboxContext";
 import { BugPlay, FlaskConical, RotateCcw, Eye } from "lucide-react";
-
-type ScenarioType = "success" | "empty" | "loading" | "partial-failure" | "timeout";
-type ModuleType = "portfolio" | "history" | "transactions" | "notifications";
-
-interface ScenarioState {
-  [key: string]: ScenarioType;
-}
 
 const SCENARIO_LABELS: Record<ScenarioType, string> = {
   success: "Success",
@@ -44,35 +43,19 @@ const MODULE_ICONS: Record<ModuleType, string> = {
   notifications: "🔔",
 };
 
-const SANDBOX_STORAGE_KEY = STORAGE_KEYS.SANDBOX_SCENARIOS;
-
-const DEFAULT_SCENARIOS: ScenarioState = {
-  portfolio: "success",
-  history: "success",
-  transactions: "success",
-  notifications: "success",
-};
-
 export default function SandboxClientPage() {
   const router = useRouter();
-  const [scenarios, setScenarios] = useState<ScenarioState>(DEFAULT_SCENARIOS);
+  const [scenarios, setScenarios] = useState<ScenarioState>(() => ({ ...defaultScenarios }));
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
-    const saved = localStorage.getItem(SANDBOX_STORAGE_KEY);
-    if (saved) {
-      try {
-        setScenarios(JSON.parse(saved));
-      } catch (e) {
-        logger.error("Failed to load sandbox scenarios", e);
-      }
-    }
+    setScenarios(readStoredScenarios());
   }, []);
 
   useEffect(() => {
     if (isClient) {
-      localStorage.setItem(SANDBOX_STORAGE_KEY, JSON.stringify(scenarios));
+      writeStoredScenarios(scenarios);
     }
   }, [scenarios, isClient]);
 
@@ -81,7 +64,7 @@ export default function SandboxClientPage() {
   }, []);
 
   const resetAll = useCallback(() => {
-    setScenarios(DEFAULT_SCENARIOS);
+    setScenarios({ ...defaultScenarios });
   }, []);
 
   const setAllScenarios = useCallback((scenario: ScenarioType) => {
