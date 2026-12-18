@@ -33,6 +33,12 @@ jobs:
       - name: Install dependencies
         run: yarn install
 
+      - name: Security audit (high/critical)
+        # Advisory gate until pre-existing transitive advisories in yarn.lock
+        # are triaged; remove continue-on-error to block merges on high/critical findings.
+        continue-on-error: true
+        run: yarn audit --level high
+
       - name: Typecheck
         run: yarn typecheck
 
