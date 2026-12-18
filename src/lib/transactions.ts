@@ -18,6 +18,7 @@ import { logger } from "./logger";
 import { random } from "./seeded-rng";
 import type { dictionaries } from "@/lib/i18n/messages";
 import { resolveStrategyLabel } from "./strategies";
+import { isFederationAddress } from "./federation";
 
 export type TransactionDomainMessages =
   (typeof dictionaries)["en"]["transactions"]["domain"];
@@ -171,7 +172,10 @@ const MINIMUM_AMOUNT = {
 const STELLAR_ADDRESS_PATTERN = /^G[A-Z2-7]{55}$/;
 
 export function isTransactionWalletAddress(value: string): boolean {
-  return STELLAR_ADDRESS_PATTERN.test(value.trim());
+  const trimmed = value.trim();
+  return (
+    STELLAR_ADDRESS_PATTERN.test(trimmed) || isFederationAddress(trimmed)
+  );
 }
 
 // Error recovery product copy mapping for each failure mode
@@ -451,7 +455,7 @@ export function validateTransactionValues(
       kind === "withdrawal"
         ? t.validation.enterDestination
         : t.validation.validStellarAddress;
-  } else if (!STELLAR_ADDRESS_PATTERN.test(trimmedWalletAddress)) {
+  } else if (!isTransactionWalletAddress(trimmedWalletAddress)) {
     errors.walletAddress = t.validation.validStellarAddress;
   }
 

@@ -708,6 +708,8 @@ export interface AppMessages {
         withdrawAvailable: (amt: string) => string;
         enterDestination: string;
         validStellarAddress: string;
+        federationLookupFailed: string;
+        federationMemoUnsupported: string;
       };
       pending: {
         statusLabel: string;
@@ -2029,7 +2031,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             "Minimum withdrawal is 10 USDC. Amounts above 10,000 USDC may require an extra treasury check.",
           destinationWallet: "Destination wallet",
           destinationHint:
-            "Enter a Stellar public address that starts with G. We validate before confirmation.",
+            "Enter a Stellar address that starts with G, or a federation address like name*domain.com. We validate before confirmation.",
           vaultReady: "Vault account ready",
           sameDay: "Same-day settlement",
           treasuryReview: "Treasury review may apply",
@@ -2064,7 +2066,11 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             `Available to withdraw is ${amt} USDC.`,
           enterDestination: "Enter a destination wallet address.",
           validStellarAddress:
-            "Use a valid Stellar public address that starts with G.",
+            "Use a valid Stellar address that starts with G, or a federation address like name*domain.com.",
+          federationLookupFailed:
+            "We could not resolve that federation address. Check the name and domain, or use a G address.",
+          federationMemoUnsupported:
+            "That federation address needs a memo, which withdrawals do not support yet. Use a G address instead.",
         },
         pending: {
           statusLabel: "Pending on Stellar",
@@ -3651,7 +3657,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             "Le retrait minimum est de 10 USDC. Les montants supérieurs à 10 000 USDC peuvent nécessiter un contrôle supplémentaire de la trésorerie.",
           destinationWallet: "Portefeuille de destination",
           destinationHint:
-            "Saisissez une adresse publique Stellar commençant par G. Nous la validons avant la confirmation.",
+            "Saisissez une adresse Stellar commençant par G, ou une adresse de fédération comme nom*domaine.com. Nous la validons avant la confirmation.",
           vaultReady: "Compte du coffre prêt",
           sameDay: "Règlement le jour même",
           treasuryReview: "Un contrôle de la trésorerie peut s'appliquer",
@@ -3688,7 +3694,11 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
           enterDestination:
             "Saisissez une adresse de portefeuille de destination.",
           validStellarAddress:
-            "Utilisez une adresse publique Stellar valide commençant par G.",
+            "Utilisez une adresse Stellar valide commençant par G, ou une adresse de fédération comme nom*domaine.com.",
+          federationLookupFailed:
+            "Impossible de résoudre cette adresse de fédération. Vérifiez le nom et le domaine, ou utilisez une adresse G.",
+          federationMemoUnsupported:
+            "Cette adresse de fédération exige un mémo, que les retraits ne prennent pas encore en charge. Utilisez plutôt une adresse G.",
         },
         pending: {
           statusLabel: "En attente sur Stellar",

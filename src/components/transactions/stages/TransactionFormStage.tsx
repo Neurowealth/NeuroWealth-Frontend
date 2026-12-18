@@ -184,10 +184,14 @@ export function TransactionFormStage({
               onChange={(event) =>
                 onFieldChange(
                   "walletAddress",
-                  event.target.value.toUpperCase().trim(),
+                  // Raw G addresses are uppercase; federation addresses
+                  // (name*domain.com) keep the case the user typed.
+                  /^[gG][A-Za-z2-7]*$/.test(event.target.value.trim())
+                    ? event.target.value.toUpperCase().trim()
+                    : event.target.value,
                 )
               }
-              placeholder="G..."
+              placeholder="G... or name*domain.com"
               value={formValues.walletAddress}
               aria-invalid={Boolean(fieldErrors.walletAddress)}
               aria-describedby={joinDescribedBy(

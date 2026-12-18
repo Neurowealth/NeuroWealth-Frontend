@@ -40,6 +40,10 @@ import {
   resolveStrategyLabel,
 } from "@/lib/strategies";
 import { resolveTransactionClientId } from "./client-id";
+import {
+  isFederationAddress,
+  resolveFederationAddress,
+} from "@/lib/federation";
 
 const tDomain = dictionaries.en.transactions.domain;
 
@@ -100,7 +104,7 @@ export async function POST(request: NextRequest) {
   const { scenario } = parsedQuery;
   const payload = parsedPayload.data;
   const kind = parseTransactionKind(payload.kind);
-  const values = payload.values;
+  let values = payload.values;
   const cookieStrategy = parseStrategyKind(
     request.cookies.get(STORAGE_KEYS.STRATEGY_PREFERENCE)?.value ?? null,
   );
@@ -112,6 +116,35 @@ export async function POST(request: NextRequest) {
   const transactionPath =
     process.env.NEUROWEALTH_TRANSACTIONS_PATH ?? "/transactions";
   const fetchBackend = createServerFetcher();
+
+  // Resolve a federation destination (name*domain.com) to its raw G
+  // address first, so validation, the quote and the backend all see the
+  // account that will actually receive the withdrawal.
+  if (kind === "withdrawal" && isFederationAddress(values.walletAddress)) {
+    try {
+      const resolved = await resolveFederationAddress(values.walletAddress);
+      if (resolved.memo) {
+        return NextResponse.json(
+          errorResponse(
+            ERROR_CODE.VALIDATION_ERROR,
+            "Fix the highlighted fields and try again.",
+            { walletAddress: tDomain.validation.federationMemoUnsupported },
+          ),
+          { status: HTTP_STATUS.BAD_REQUEST },
+        );
+      }
+      values = { ...values, walletAddress: resolved.accountId };
+    } catch {
+      return NextResponse.json(
+        errorResponse(
+          ERROR_CODE.VALIDATION_ERROR,
+          "Fix the highlighted fields and try again.",
+          { walletAddress: tDomain.validation.federationLookupFailed },
+        ),
+        { status: HTTP_STATUS.BAD_REQUEST },
+      );
+    }
+  }
 
   // Validate transaction values BEFORE forwarding to backend
   // This ensures semantic checks (amount range, wallet format, etc.) are
