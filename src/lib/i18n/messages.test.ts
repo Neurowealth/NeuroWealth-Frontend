@@ -169,26 +169,28 @@ function resolve(locale: AppLocale, path: string): unknown {
 // #1280 — the shape/type checks above cannot tell a translated value from an
 // English one left behind in the `fr` dictionary. Compare the transaction
 // domain copy (context, validation, pending, receipt, statusChips, recovery)
-// against `en` and fail on any value that was not translated.
+// against `en` and fail on any value that was not translated. #1434 widens
+// that same check to the whole dictionary below.
+type Leaf = string | ((...args: never[]) => string);
+
+function leaves(value: unknown, path: string, out: Map<string, Leaf>) {
+  if (typeof value === "string" || typeof value === "function") {
+    out.set(path, value as Leaf);
+    return;
+  }
+  if (value && typeof value === "object") {
+    for (const [key, child] of Object.entries(value)) {
+      leaves(child, path ? `${path}.${key}` : key, out);
+    }
+  }
+}
+
+function render(leaf: Leaf): string {
+  // Function-valued copy takes a number or string; 7 works for both.
+  return typeof leaf === "string" ? leaf : (leaf as (arg: unknown) => string)(7);
+}
+
 describe("fr transactions.domain is translated", () => {
-  type Leaf = string | ((...args: never[]) => string);
-
-  function leaves(value: unknown, path: string, out: Map<string, Leaf>) {
-    if (typeof value === "string" || typeof value === "function") {
-      out.set(path, value as Leaf);
-      return;
-    }
-    if (value && typeof value === "object") {
-      for (const [key, child] of Object.entries(value)) {
-        leaves(child, path ? `${path}.${key}` : key, out);
-      }
-    }
-  }
-
-  function render(leaf: Leaf): string {
-    // Function-valued copy takes a number or string; 7 works for both.
-    return typeof leaf === "string" ? leaf : (leaf as (arg: unknown) => string)(7);
-  }
 
   const en = new Map<string, Leaf>();
   const fr = new Map<string, Leaf>();
@@ -244,5 +246,136 @@ describe("fr transactions.domain is translated", () => {
     for (const phrase of known) {
       assert.equal(text.includes(phrase), false, `fr still contains English "${phrase}"`);
     }
+  });
+});
+
+// #1434 — the #1280 guard only covered transactions.domain, so a new section
+// shipped with copy-pasted English `fr` values would pass. Walk the entire
+// en/fr trees and fail on any identical rendered value, outside a small
+// allowlist of values that are legitimately the same in both locales:
+// structural leaves (icons, classes, ids, severities), numeric or
+// placeholder-only strings, brand names, the locale endonym, and single
+// words French spells the same way.
+describe("fr dictionary is translated (#1434)", () => {
+  const STRUCTURAL_KEYS = new Set([
+    "icon",
+    "accent",
+    "accentText",
+    "bg",
+    "border",
+    "btnVariant",
+    "id",
+    "severity",
+    "n",
+  ]);
+
+  const IDENTICAL_VALUES = new Set([
+    "Français",
+    "NeuroWealth",
+    "Stellar",
+    "APY",
+    "Δ APY",
+    "Actions",
+    "Active",
+    "active",
+    "Date",
+    "Description",
+    "Export",
+    "Localisation",
+    "Max",
+    "Message",
+    "Minimum",
+    "Notifications",
+    "Options",
+    "Page {n}",
+    "Page {page}",
+    "Pagination",
+    "Pages",
+    "Promotions",
+    "PARTICIPANTS",
+    "Sandbox",
+    "Solutions",
+    "Source",
+    "Staking",
+    "Transaction",
+    "Transactions",
+    "Type",
+    "validation",
+  ]);
+
+  function isAllowlisted(path: string, value: string): boolean {
+    const key = path.replace(/\[\d+\]$/, "").split(".").pop() ?? "";
+    if (STRUCTURAL_KEYS.has(key)) return true;
+    if (IDENTICAL_VALUES.has(value)) return true;
+    // Numeric, placeholder-only, punctuation or emoji leaves carry no prose
+    // to translate.
+    return !/[A-Za-zÀ-ÖØ-öø-ÿ]/.test(value.replace(/\{\w+\}/g, ""));
+  }
+
+  function findUntranslated(
+    enTree: unknown,
+    frTree: unknown,
+  ): { untranslated: string[]; identicalValues: Set<string> } {
+    const en = new Map<string, Leaf>();
+    const fr = new Map<string, Leaf>();
+    leaves(enTree, "", en);
+    leaves(frTree, "", fr);
+
+    const untranslated: string[] = [];
+    const identicalValues = new Set<string>();
+    for (const [path, leaf] of en) {
+      const frLeaf = fr.get(path);
+      if (frLeaf === undefined) continue;
+      const value = render(leaf);
+      if (value !== render(frLeaf)) continue;
+      identicalValues.add(value);
+      if (!isAllowlisted(path, value)) untranslated.push(path);
+    }
+    return { untranslated: untranslated.sort(), identicalValues };
+  }
+
+  it("does not reuse the English value anywhere in fr", () => {
+    const { untranslated } = findUntranslated(dictionaries.en, dictionaries.fr);
+    assert.deepEqual(
+      untranslated,
+      [],
+      `untranslated fr value(s): ${untranslated.join(", ")}`,
+    );
+  });
+
+  it("keeps the allowlist honest, with no stale entries", () => {
+    const { identicalValues } = findUntranslated(
+      dictionaries.en,
+      dictionaries.fr,
+    );
+    const stale = [...IDENTICAL_VALUES].filter(
+      (value) => !identicalValues.has(value),
+    );
+    // Brand names stay allowlisted ahead of use; everything else must be
+    // earning its place today.
+    assert.deepEqual(
+      stale.sort(),
+      ["NeuroWealth", "Stellar"],
+      `stale allowlist entr(ies): ${stale.join(", ")}`,
+    );
+  });
+
+  it("flags a copied English value outside transactions.domain", () => {
+    const { untranslated } = findUntranslated(
+      { onboarding: { title: "Welcome aboard" } },
+      { onboarding: { title: "Welcome aboard" } },
+    );
+    assert.deepEqual(untranslated, ["onboarding.title"]);
+  });
+
+  it("allows brand, endonym, placeholder and structural values", () => {
+    const tree = {
+      brand: "NeuroWealth",
+      locale: "Français",
+      page: "Page {page}",
+      step: { n: "01", icon: "⚡" },
+    };
+    const { untranslated } = findUntranslated(tree, tree);
+    assert.deepEqual(untranslated, []);
   });
 });
