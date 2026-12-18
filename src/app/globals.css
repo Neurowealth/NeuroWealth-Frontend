@@ -16,16 +16,16 @@
   --color-dark-700: #1e293b;
   --color-brand-400: #38bdf8;
   --color-brand-300: #38bdf8;
-  /* App-level semantic tokens */
-  --color-app-bg: #030712;
-  --color-surface: #111827;
-  --color-surface-border: #1F2937;
-  --color-surface-elevated: #1F2937;
+  /* App-level semantic tokens — light defaults; .dark overrides below (#1451) */
+  --color-app-bg: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-surface-border: #E2E8F0;
+  --color-surface-elevated: #FFFFFF;
   --color-primary: #0EA5E9;
   --color-primary-hover: #0284C7;
-  --color-text-primary: #F8FAFC;
-  --color-text-secondary: #9CA3AF;
-  --color-text-muted: #6B7280;
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748B;
   --color-success: #10B981;
   --color-error: #EF4444;
   --color-warning: #F59E0B;
@@ -41,6 +41,19 @@
   --z-index-modal: 1020;     /* modal/drawer dialogs and their backdrops */
   --z-index-toast: 1030;     /* toast notifications — must surface above open modals */
   --z-index-dev-tool: 1040;  /* diagnostics panel — always on top for debugging */
+}
+
+/* Semantic token dark overrides (#1451) — same pattern as --dt-* below.
+ * Light values are the :root default above; .dark restyles the core tokens
+ * so ThemeProvider's "dark" class actually changes surface/text/body colors. */
+.dark {
+  --color-app-bg: #030712;
+  --color-surface: #111827;
+  --color-surface-border: #1F2937;
+  --color-surface-elevated: #1F2937;
+  --color-text-primary: #F8FAFC;
+  --color-text-secondary: #9CA3AF;
+  --color-text-muted: #6B7280;
 }
 
 :root {
@@ -95,8 +108,8 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: #0b1220;
-  color: #e2e8f0;
+  background: var(--color-app-bg);
+  color: var(--color-text-primary);
   font-family: var(--font-sans);
 }
 
