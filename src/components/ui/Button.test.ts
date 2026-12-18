@@ -15,8 +15,8 @@ describe("Button component", () => {
     const { getByRole } = render(createElement(Button, null, "Continue"));
     const button = getByRole("button", { name: "Continue" });
 
-    assert.ok(button.classList.contains("bg-sky-500"));
-    assert.ok(button.classList.contains("hover:bg-sky-400"));
+    assert.ok(button.classList.contains("bg-sky-700"));
+    assert.ok(button.classList.contains("hover:bg-sky-800"));
     assert.ok(button.classList.contains("text-white"));
     assert.ok(button.classList.contains("px-5"));
     assert.ok(button.classList.contains("py-2.5"));
@@ -64,8 +64,8 @@ describe("Button component", () => {
     );
     const button = getByRole("button", { name: "Delete" });
 
-    assert.ok(button.classList.contains("bg-red-500"));
-    assert.ok(button.classList.contains("hover:bg-red-400"));
+    assert.ok(button.classList.contains("bg-red-600"));
+    assert.ok(button.classList.contains("hover:bg-red-700"));
   });
 
   it("renders small and large size classes", () => {

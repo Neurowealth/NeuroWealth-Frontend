@@ -1,6 +1,8 @@
 import React, { ButtonHTMLAttributes } from "react";
 
-// Spec: primary filled (#0EA5E9 = sky-500), secondary outline, radius 8px (rounded-lg)
+// Spec: primary filled, secondary outline, radius 8px (rounded-lg).
+// Filled backgrounds are darkened past sky-500/red-500 so white label text
+// clears WCAG AA 4.5:1 at text-sm (#1453).
 type Variant = "primary" | "secondary" | "ghost" | "destructive";
 type Size = "sm" | "md" | "lg";
 
@@ -11,13 +13,13 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-sky-500 hover:bg-sky-400 text-white font-semibold shadow-lg shadow-sky-500/20",
+    "bg-sky-700 hover:bg-sky-800 text-white font-semibold shadow-lg shadow-sky-500/20",
   secondary:
     "border border-sky-500/60 text-sky-400 hover:bg-sky-500/10 font-medium",
   ghost:
     "text-slate-400 hover:text-slate-100 hover:bg-white/5 dark:text-slate-400 dark:hover:text-white",
   destructive:
-    "bg-red-500 hover:bg-red-400 text-white font-semibold shadow-lg shadow-red-500/20",
+    "bg-red-600 hover:bg-red-700 text-white font-semibold shadow-lg shadow-red-500/20",
 };
 
 // Spec: radius 8px = rounded-lg for all sizes
