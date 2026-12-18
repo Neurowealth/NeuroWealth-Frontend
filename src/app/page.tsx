@@ -15,12 +15,21 @@ export const metadata: Metadata = {
       "Autonomous AI yield optimization on Stellar. Set it and forget it.",
     type: "website",
     url: "https://neurowealth.app",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "NeuroWealth — AI-Powered Yield on Stellar",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "NeuroWealth — AI-Powered Yield on Stellar",
     description:
       "Autonomous AI yield optimization on Stellar. Set it and forget it.",
+    images: ["/og-image.png"],
   },
 };
 
