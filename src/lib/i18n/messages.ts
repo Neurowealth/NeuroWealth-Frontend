@@ -476,9 +476,24 @@ export interface AppMessages {
         closeLabel: string;
       };
       cards: {
-        conservative: { title: string; riskLabel: string; description: string; primaryAction: string };
-        balanced: { title: string; riskLabel: string; description: string; primaryAction: string };
-        growth: { title: string; riskLabel: string; description: string; primaryAction: string };
+        conservative: {
+          title: string;
+          riskLabel: string;
+          description: string;
+          primaryAction: string;
+        };
+        balanced: {
+          title: string;
+          riskLabel: string;
+          description: string;
+          primaryAction: string;
+        };
+        growth: {
+          title: string;
+          riskLabel: string;
+          description: string;
+          primaryAction: string;
+        };
       };
       loadError: string;
       saveError: string;
@@ -912,8 +927,11 @@ export interface AppMessages {
       submit: string;
       otherOptions: string;
       liveChat: string;
+      liveChatCta: string;
       emailSupport: string;
+      emailSubject: string;
       forum: string;
+      forumCta: string;
     };
     guidance: {
       title: string;
@@ -941,7 +959,7 @@ export interface AppMessages {
       emailEmergency: string;
       issues: {
         id: string;
-        severity: 'low' | 'medium' | 'high';
+        severity: "low" | "medium" | "high";
         title: string;
         description: string;
         symptoms: string[];
@@ -1200,19 +1218,22 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
     errors: {
       notFound: {
         title: "Dashboard page not found",
-        description: "The dashboard page you're looking for doesn't exist or has been removed. Try navigating using the menu or go back to the main dashboard.",
+        description:
+          "The dashboard page you're looking for doesn't exist or has been removed. Try navigating using the menu or go back to the main dashboard.",
         backToDashboard: "Back to dashboard",
         goToPortfolio: "Go to portfolio",
       },
       unauthorized: {
         title: "Authentication required",
-        description: "You need to sign in to access this page. Please connect your wallet or sign in to continue.",
+        description:
+          "You need to sign in to access this page. Please connect your wallet or sign in to continue.",
         signIn: "Sign in",
         backToHome: "Back to home",
       },
       serverError: {
         title: "Something went wrong",
-        description: "We ran into an unexpected server error. Your account and funds remain safe. Try again or return home while we look into it.",
+        description:
+          "We ran into an unexpected server error. Your account and funds remain safe. Try again or return home while we look into it.",
         backToHome: "Back to home",
         goToDashboard: "Go to dashboard",
       },
@@ -1439,16 +1460,20 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         },
         events: {
           depositTitle: "Deposit received",
-          depositDesc: "+{{amount}} USDC deposited and routed to active strategy.",
+          depositDesc:
+            "+{{amount}} USDC deposited and routed to active strategy.",
           withdrawalTitle: "Withdrawal processed",
-          withdrawalDesc: "-{{amount}} liquidity released to destination wallet.",
+          withdrawalDesc:
+            "-{{amount}} liquidity released to destination wallet.",
           rebalanceTitle: "Auto-rebalance executed",
-          rebalanceDesc: "Strategy drift corrected. APY improved by {{apyGain}}%.",
+          rebalanceDesc:
+            "Strategy drift corrected. APY improved by {{apyGain}}%.",
         },
       },
       portfolio: {
         overview: "NeuroWealth overview",
-        overviewDesc: "Total balance, yield, APY, strategy, allocation, and recent activity in a single review surface with measurable light and dark theme parity.",
+        overviewDesc:
+          "Total balance, yield, APY, strategy, allocation, and recent activity in a single review surface with measurable light and dark theme parity.",
         themePreview: "Theme preview",
         lightMode: "Light mode",
         darkMode: "Dark mode",
@@ -1461,19 +1486,24 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         sandbox: "Sandbox",
         theme: "Theme",
         unavailableTitle: "Portfolio widgets unavailable",
-        unavailableDesc: "The dashboard can retry once connectivity to the portfolio API is restored.",
+        unavailableDesc:
+          "The dashboard can retry once connectivity to the portfolio API is restored.",
         retryWidgets: "Retry widgets",
         allocationTitle: "Asset allocation",
-        allocationDesc: "Visible deployment mix across strategy buckets and reserve capital.",
+        allocationDesc:
+          "Visible deployment mix across strategy buckets and reserve capital.",
         lines: "allocation lines",
         line: "allocation line",
-        emptyAllocation: "No allocation yet. Add a deposit to see deployed positions and reserve coverage.",
+        emptyAllocation:
+          "No allocation yet. Add a deposit to see deployed positions and reserve coverage.",
         loadSample: "Load sample data",
         activityTitle: "Recent activity",
-        activityDesc: "Latest deposits, yield events, rebalances, and scheduled cash flows.",
+        activityDesc:
+          "Latest deposits, yield events, rebalances, and scheduled cash flows.",
         events: "events",
         event: "event",
-        emptyActivity: "No recent activity yet. Deposits and rebalances will appear here as soon as they happen.",
+        emptyActivity:
+          "No recent activity yet. Deposits and rebalances will appear here as soon as they happen.",
         noAmount: "No amount",
         activityKindDeposit: "Deposit",
         activityKindWithdrawal: "Withdrawal",
@@ -1482,9 +1512,11 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         previewData: "Preview data",
         unableToLoad: "Unable to load portfolio widgets.",
         summaryTotalBalance: "Total balance",
-        summaryTotalBalanceHelper: "Across active positions and protected reserve holdings.",
+        summaryTotalBalanceHelper:
+          "Across active positions and protected reserve holdings.",
         summaryTotalYield: "Total yield",
-        summaryTotalYieldHelper: "Net earnings since your first deployed deposit.",
+        summaryTotalYieldHelper:
+          "Net earnings since your first deployed deposit.",
         summaryApy: "APY",
         summaryApyHelper: "Weighted live rate across the current strategy mix.",
         summaryStrategy: "Strategy",
@@ -1539,7 +1571,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         profile: {
           title: "Profile",
           displayTitle: "Display Name & Preferences",
-          displayDesc: "Edit your display name, locale, timezone, and currency format.",
+          displayDesc:
+            "Edit your display name, locale, timezone, and currency format.",
           editAction: "Edit profile",
           regionTitle: "Language & Region",
           regionDesc: "Change your locale and regional display settings.",
@@ -1548,14 +1581,16 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         wallet: {
           title: "Wallet",
           connectedTitle: "Connected Wallet",
-          connectedDesc: "Freighter wallet connection for signing transactions.",
+          connectedDesc:
+            "Freighter wallet connection for signing transactions.",
           networkTitle: "Network",
           networkDesc: "Switch between Stellar Testnet and Mainnet.",
         },
         notifications: {
           title: "Notifications",
           emailTitle: "Email Alerts",
-          emailDesc: "Receive email notifications for deposits, withdrawals, and rebalances.",
+          emailDesc:
+            "Receive email notifications for deposits, withdrawals, and rebalances.",
           whatsappTitle: "WhatsApp Notifications",
           whatsappDesc: "Get updates via WhatsApp messaging.",
         },
@@ -1569,7 +1604,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         region: {
           title: "Region",
           currencyTitle: "Currency Display",
-          currencyDesc: "Choose your preferred display currency (USD, EUR, GBP).",
+          currencyDesc:
+            "Choose your preferred display currency (USD, EUR, GBP).",
           openAction: "Open profile",
         },
       },
@@ -1608,20 +1644,26 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       },
       notifications: {
         title: "Notifications",
-        subtitle: "Manage the alerts we send across email, account activity, and security events.",
+        subtitle:
+          "Manage the alerts we send across email, account activity, and security events.",
         channels: {
           title: "Delivery channels",
           desc: "Choose which updates reach inboxes, dashboards, and weekly summaries.",
           emailTitle: "Email notifications",
-          emailDesc: "Receive delivery updates and account notices in your inbox.",
+          emailDesc:
+            "Receive delivery updates and account notices in your inbox.",
           transactionTitle: "Transaction alerts",
-          transactionDesc: "Send a notification whenever a deposit, withdrawal, or rebalance completes.",
+          transactionDesc:
+            "Send a notification whenever a deposit, withdrawal, or rebalance completes.",
           weeklyTitle: "Weekly digest",
-          weeklyDesc: "Bundle performance summaries and highlights into a single weekly update.",
+          weeklyDesc:
+            "Bundle performance summaries and highlights into a single weekly update.",
           productTitle: "Product updates",
-          productDesc: "Hear about launches, experiments, and platform improvements.",
+          productDesc:
+            "Hear about launches, experiments, and platform improvements.",
           securityTitle: "Security alerts",
-          securityDesc: "Critical sign-in, wallet, and suspicious-activity notifications.",
+          securityDesc:
+            "Critical sign-in, wallet, and suspicious-activity notifications.",
         },
         summary: {
           title: "Current summary",
@@ -1654,19 +1696,23 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         },
         toast: {
           savedTitle: "Preferences saved",
-          savedDesc: "Your notification rules were updated for future account activity.",
+          savedDesc:
+            "Your notification rules were updated for future account activity.",
           failTitle: "Save failed",
-          failDesc: "Security alerts are required in this mocked flow. Re-enable them and try again.",
+          failDesc:
+            "Security alerts are required in this mocked flow. Re-enable them and try again.",
         },
         banner: {
           savedTitle: "Notification preferences saved",
           failTitle: "Unable to save your current selection",
-          failDesc: "This mocked failure path intentionally blocks saving while security alerts are disabled.",
+          failDesc:
+            "This mocked failure path intentionally blocks saving while security alerts are disabled.",
         },
       },
       security: {
         title: "Security",
-        subtitle: "Manage your password, two-factor authentication, and login alerts.",
+        subtitle:
+          "Manage your password, two-factor authentication, and login alerts.",
         banner: {
           success: "Security settings updated successfully",
           error: "Failed to update security settings. Please try again.",
@@ -1692,7 +1738,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
           desc: "Add an extra layer of security to your account.",
           enableLabel: "Enable two-factor authentication",
           enabledHint: "Two-factor authentication is protecting your account.",
-          disabledHint: "Enable two-factor authentication for stronger protection.",
+          disabledHint:
+            "Enable two-factor authentication for stronger protection.",
         },
         loginAlerts: {
           title: "Login Alerts",
@@ -1721,7 +1768,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       },
       privacy: {
         title: "Privacy",
-        subtitle: "Control how NeuroWealth uses cookies and data on your device.",
+        subtitle:
+          "Control how NeuroWealth uses cookies and data on your device.",
         cookieSection: {
           title: "Cookie & Privacy Preferences",
           desc: "Review your current consent status and adjust which cookie categories are active.",
@@ -1730,7 +1778,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       strategies: {
         eyebrow: "Settings",
         title: "Choose your strategy",
-        description: "Select the risk/APY profile that matches your goals. Your active positions will rebalance on the next scheduled cycle.",
+        description:
+          "Select the risk/APY profile that matches your goals. Your active positions will rebalance on the next scheduled cycle.",
         backToPortfolio: "Back to portfolio",
         currentBadge: "Current",
         activeStrategyButton: "Active strategy",
@@ -1742,7 +1791,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
           riskLevelLabel: "Risk level",
         },
         success: {
-          updated: "Strategy updated to {{strategy}}. Rebalancing will apply on the next scheduled cycle.",
+          updated:
+            "Strategy updated to {{strategy}}. Rebalancing will apply on the next scheduled cycle.",
         },
         confirmModal: {
           title: "Confirm strategy change",
@@ -1758,23 +1808,27 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
           conservative: {
             title: "Conservative",
             riskLabel: "Low risk",
-            description: "Stablecoin lending and idle reserve coverage. Capital-preserving with predictable yield and minimal drawdown exposure.",
+            description:
+              "Stablecoin lending and idle reserve coverage. Capital-preserving with predictable yield and minimal drawdown exposure.",
             primaryAction: "Select Conservative",
           },
           balanced: {
             title: "Balanced",
             riskLabel: "Medium risk",
-            description: "Yield split across Blend lending, DEX liquidity, and a stable reserve. Best for steady growth with controlled volatility.",
+            description:
+              "Yield split across Blend lending, DEX liquidity, and a stable reserve. Best for steady growth with controlled volatility.",
             primaryAction: "Select Balanced",
           },
           growth: {
             title: "Growth",
             riskLabel: "High risk",
-            description: "Leans into incentive programs, active rebalancing, and higher-volatility positions. Maximum upside with elevated risk.",
+            description:
+              "Leans into incentive programs, active rebalancing, and higher-volatility positions. Maximum upside with elevated risk.",
             primaryAction: "Select Growth",
           },
         },
-        loadError: "Unable to load your saved strategy. You can still pick one below.",
+        loadError:
+          "Unable to load your saved strategy. You can still pick one below.",
         saveError: "Failed to save strategy. Please try again.",
         retry: "Retry",
       },
@@ -1791,13 +1845,16 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         reviewAction: "Review Onboarding",
         resetAction: "Reset Onboarding",
         resetting: "Resetting...",
-        confirmReset: "Are you sure you want to reset the onboarding process? This will allow you to go through the setup again.",
+        confirmReset:
+          "Are you sure you want to reset the onboarding process? This will allow you to go through the setup again.",
         toastFailTitle: "Failed to reset onboarding",
         toastFailDesc: "Please try again.",
         helpReviewLabel: "Review Onboarding:",
-        helpReviewDesc: "Go through the setup steps again without changing your current settings.",
+        helpReviewDesc:
+          "Go through the setup steps again without changing your current settings.",
         helpResetLabel: "Reset Onboarding:",
-        helpResetDesc: "Clear all onboarding progress and start fresh from the beginning.",
+        helpResetDesc:
+          "Clear all onboarding progress and start fresh from the beginning.",
       },
       themeSelector: {
         ariaLabel: "Theme selection",
@@ -1813,7 +1870,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       flow: {
         eyebrow: "Transaction flows",
         heading: "Deposit and withdrawal flow",
-        intro: "Validate amounts and wallet conditions, confirm fees and request references, then review pending, success, and failure states from one mobile-friendly surface.",
+        intro:
+          "Validate amounts and wallet conditions, confirm fees and request references, then review pending, success, and failure states from one mobile-friendly surface.",
         themePreview: "Theme preview",
         lightMode: "Light mode",
         darkMode: "Dark mode",
@@ -1858,8 +1916,10 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         withdrawalAmount: "Withdrawal amount",
         totalDebit: "Total debit",
         netDestinationAmount: "Net destination amount",
-        shareReference: "Share this reference with support if you need help tracing the request.",
-        confirmAfterReview: "Confirm after reviewing amount, fees, and reference.",
+        shareReference:
+          "Share this reference with support if you need help tracing the request.",
+        confirmAfterReview:
+          "Confirm after reviewing amount, fees, and reference.",
         back: "Back",
         submitting: "Submitting...",
       },
@@ -1869,24 +1929,30 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         amountValid: "Amount looks valid for the next confirmation step.",
         disconnect: "Disconnect",
         reconnect: "Reconnect",
-        depositUsesWallet: "Deposit uses the connected funding wallet shown above.",
+        depositUsesWallet:
+          "Deposit uses the connected funding wallet shown above.",
         disconnectVault: "Disconnect vault",
         reconnectVault: "Reconnect vault",
-        destinationValid: "Destination address passes the Stellar public key format check.",
-        anchoredNote: "Primary action stays anchored at the bottom on mobile for longer forms.",
+        destinationValid:
+          "Destination address passes the Stellar public key format check.",
+        anchoredNote:
+          "Primary action stays anchored at the bottom on mobile for longer forms.",
         preparing: "Preparing...",
       },
       pending: {
         processing: "Processing transaction",
-        keepReference: "Keep this reference visible while the transaction is moving through the network.",
+        keepReference:
+          "Keep this reference visible while the transaction is moving through the network.",
         requestedAmount: "Requested amount",
         settlementTarget: "Settlement target",
       },
       receipt: {
         success: "Success",
         failed: "Failed",
-        receiptIncludes: "Receipt includes the amount, fees, and reference for follow-up.",
-        retryAfterReview: "Retry after reviewing the validation state and updated quote.",
+        receiptIncludes:
+          "Receipt includes the amount, fees, and reference for follow-up.",
+        retryAfterReview:
+          "Retry after reviewing the validation state and updated quote.",
         creditedAmount: "Credited amount",
         destinationAmount: "Destination amount",
         settledAt: "Settled at",
@@ -1898,7 +1964,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       history: {
         eyebrow: "Activity",
         title: "Transaction history",
-        intro: "Full record of deposits, withdrawals, and rebalancing events. Click a transaction hash to view it on the Stellar explorer.",
+        intro:
+          "Full record of deposits, withdrawals, and rebalancing events. Click a transaction hash to view it on the Stellar explorer.",
         all: "All",
         deposits: "Deposits",
         withdrawals: "Withdrawals",
@@ -1953,52 +2020,71 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       domain: {
         context: {
           withdrawFunds: "Withdraw funds",
-          withdrawIntro: "Move settled capital out of NeuroWealth with clear validation and a traceable receipt.",
+          withdrawIntro:
+            "Move settled capital out of NeuroWealth with clear validation and a traceable receipt.",
           reviewWithdrawal: "Review withdrawal",
           confirmWithdrawal: "Confirm withdrawal",
           withdrawalAmount: "Withdrawal amount",
-          withdrawHint: "Minimum withdrawal is 10 USDC. Amounts above 10,000 USDC may require an extra treasury check.",
+          withdrawHint:
+            "Minimum withdrawal is 10 USDC. Amounts above 10,000 USDC may require an extra treasury check.",
           destinationWallet: "Destination wallet",
-          destinationHint: "Enter a Stellar public address that starts with G. We validate before confirmation.",
+          destinationHint:
+            "Enter a Stellar public address that starts with G. We validate before confirmation.",
           vaultReady: "Vault account ready",
           sameDay: "Same-day settlement",
           treasuryReview: "Treasury review may apply",
           addCapital: "Add capital",
-          depositIntro: "Deposit USDC from your connected wallet and confirm the amount, fees, and request reference before submission.",
+          depositIntro:
+            "Deposit USDC from your connected wallet and confirm the amount, fees, and request reference before submission.",
           reviewDeposit: "Review deposit",
           confirmDeposit: "Confirm deposit",
           depositAmount: "Deposit amount",
-          depositHint: "Minimum deposit is 10 USDC. Stellar network fees stay separate from the credited deposit amount.",
+          depositHint:
+            "Minimum deposit is 10 USDC. Stellar network fees stay separate from the credited deposit amount.",
           fundingWallet: "Funding wallet",
-          fundingHint: "Use the connected Freighter wallet for the funding step. Disconnecting blocks submission until you reconnect.",
+          fundingHint:
+            "Use the connected Freighter wallet for the funding step. Disconnecting blocks submission until you reconnect.",
           freighterConnected: "Freighter connected",
           usuallyCompletes: "Usually completes in under 20 seconds",
           networkFee: "Network fee shown at confirmation",
         },
         validation: {
-          connectFunding: "Connect a funding wallet before submitting a deposit.",
-          reconnectVault: "Reconnect your vault wallet before withdrawing funds.",
+          connectFunding:
+            "Connect a funding wallet before submitting a deposit.",
+          reconnectVault:
+            "Reconnect your vault wallet before withdrawing funds.",
           enterAmount: "Enter an amount to continue.",
           validAmount: "Enter a valid amount greater than 0.",
           minDeposit: (min: number) => `Minimum deposit amount is ${min} USDC.`,
-          minWithdrawal: (min: number) => `Minimum withdrawal amount is ${min} USDC.`,
-          fundingAvailable: (amt: string) => `Funding wallet only has ${amt} USDC available.`,
-          withdrawAvailable: (amt: string) => `Available to withdraw is ${amt} USDC.`,
+          minWithdrawal: (min: number) =>
+            `Minimum withdrawal amount is ${min} USDC.`,
+          fundingAvailable: (amt: string) =>
+            `Funding wallet only has ${amt} USDC available.`,
+          withdrawAvailable: (amt: string) =>
+            `Available to withdraw is ${amt} USDC.`,
           enterDestination: "Enter a destination wallet address.",
-          validStellarAddress: "Use a valid Stellar public address that starts with G.",
+          validStellarAddress:
+            "Use a valid Stellar public address that starts with G.",
         },
         pending: {
           statusLabel: "Pending on Stellar",
-          submittingDeposit: "Submitting your deposit and waiting for network confirmation.",
-          submittingWithdrawal: "Submitting your withdrawal and waiting for liquidity settlement.",
-          feeExpired: "Network fee estimate expired before submission. Refresh the quote and try again.",
-          liquidityChanged: "Treasury liquidity changed mid-flight. Retry after reviewing the updated amount.",
+          submittingDeposit:
+            "Submitting your deposit and waiting for network confirmation.",
+          submittingWithdrawal:
+            "Submitting your withdrawal and waiting for liquidity settlement.",
+          feeExpired:
+            "Network fee estimate expired before submission. Refresh the quote and try again.",
+          liquidityChanged:
+            "Treasury liquidity changed mid-flight. Retry after reviewing the updated amount.",
         },
         receipt: {
-          depositConfirmed: "Deposit confirmed and added to your active strategy.",
-          withdrawalConfirmed: "Withdrawal confirmed and ready for your destination wallet.",
+          depositConfirmed:
+            "Deposit confirmed and added to your active strategy.",
+          withdrawalConfirmed:
+            "Withdrawal confirmed and ready for your destination wallet.",
           failed: "Transaction failed before final settlement.",
-          explorerAvailable: "Explorer reference available after backend wiring",
+          explorerAvailable:
+            "Explorer reference available after backend wiring",
         },
         statusChips: {
           walletRequired: "Wallet required",
@@ -2007,19 +2093,26 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         },
         recovery: {
           networkErrorTitle: "Connection lost",
-          networkErrorDesc: "Your connection to the service was interrupted. Please check your network and try again, or contact support if the problem persists.",
+          networkErrorDesc:
+            "Your connection to the service was interrupted. Please check your network and try again, or contact support if the problem persists.",
           timeoutTitle: "Request timed out",
-          timeoutDesc: "The server took too long to respond. Your amount and wallet settings are still saved. Retry the request or adjust your amount and try again.",
+          timeoutDesc:
+            "The server took too long to respond. Your amount and wallet settings are still saved. Retry the request or adjust your amount and try again.",
           serverErrorTitle: "Service experiencing issues",
-          serverErrorDesc: "Service is temporarily unavailable or experiencing issues. Your details are saved. Try again in a few moments, or contact support for assistance.",
+          serverErrorDesc:
+            "Service is temporarily unavailable or experiencing issues. Your details are saved. Try again in a few moments, or contact support for assistance.",
           validationErrorTitle: "Validation failed",
-          validationErrorDesc: "The amount or wallet details didn't pass validation. Review your entries and make corrections before retrying.",
+          validationErrorDesc:
+            "The amount or wallet details didn't pass validation. Review your entries and make corrections before retrying.",
           quotaErrorTitle: "Amount exceeds limit",
-          quotaErrorDesc: "The amount exceeds your available balance or transaction limit. Adjust the amount to a lower value and try again.",
+          quotaErrorDesc:
+            "The amount exceeds your available balance or transaction limit. Adjust the amount to a lower value and try again.",
           stateConflictTitle: "Account state changed",
-          stateConflictDesc: "Your account balance, wallet, or transaction status changed. Review your current balance and wallet settings, then retry.",
+          stateConflictDesc:
+            "Your account balance, wallet, or transaction status changed. Review your current balance and wallet settings, then retry.",
           unknownErrorTitle: "Something went wrong",
-          unknownErrorDesc: "An unexpected error occurred while processing your transaction. Your details are saved. Please try again or contact support for help.",
+          unknownErrorDesc:
+            "An unexpected error occurred while processing your transaction. Your details are saved. Please try again or contact support for help.",
           actionRetry: "Retry request",
           actionEdit: "Edit details",
           actionSupport: "Contact support",
@@ -2153,7 +2246,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
           {
             id: "connect-wallet",
             q: "How do I connect my wallet to NeuroWealth?",
-            a: "To connect your wallet, click the \"Connect Wallet\" button in the top navigation bar. Select your preferred wallet (Freighter, Albedo, or other Stellar wallets), approve the connection request, and your wallet will be connected to the platform.",
+            a: 'To connect your wallet, click the "Connect Wallet" button in the top navigation bar. Select your preferred wallet (Freighter, Albedo, or other Stellar wallets), approve the connection request, and your wallet will be connected to the platform.',
           },
           {
             id: "what-is-neurowealth",
@@ -2231,16 +2324,22 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         categoryRequired: "Select a support category",
         messageRequired: "Message is required",
         messageRange: "Message must be between 10 and {max} characters",
-        transactionLookupFailed: "We could not verify that transaction reference in the mock lookup.",
-        submitFailed: "Failed to submit support request. Please try again later.",
-        contactSectionError: "Complete your contact details before we can respond.",
-        requestSectionError: "Review the request details and fix the highlighted issues.",
+        transactionLookupFailed:
+          "We could not verify that transaction reference in the mock lookup.",
+        submitFailed:
+          "Failed to submit support request. Please try again later.",
+        contactSectionError:
+          "Complete your contact details before we can respond.",
+        requestSectionError:
+          "Review the request details and fix the highlighted issues.",
         successTitle: "Support Request Submitted",
-        successBody: "Your request is in the queue and a confirmation email is on the way.",
+        successBody:
+          "Your request is in the queue and a confirmation email is on the way.",
         referenceId: "Reference ID",
         submitAnother: "Submit Another Request",
         title: "Contact Support",
-        subtitle: "Shared validation patterns here cover required, format, range, and async-like checks.",
+        subtitle:
+          "Shared validation patterns here cover required, format, range, and async-like checks.",
         errorSummaryTitle: "Please fix the support form errors below.",
         contactDetails: "Contact Details",
         requestDetails: "Request Details",
@@ -2257,17 +2356,22 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         transactionIdPlaceholder: "Optional: TX-123...",
         messageLabel: "Message",
         messageHint: "Please be as detailed as possible",
-        messagePlaceholder: "Please provide details about your issue or question.",
+        messagePlaceholder:
+          "Please provide details about your issue or question.",
         submitting: "Submitting...",
         submit: "Submit Request",
         otherOptions: "Other Support Options",
         liveChat: "Live Chat: Available 24/7 for urgent issues.",
-        emailSupport: "Email Support: support@neurowealth.com",
+        liveChatCta: "Start a chat",
+        emailSupport: "Email Support: we'll reply within one business day.",
+        emailSubject: "Support request",
         forum: "Community Forum: Get help from other users.",
+        forumCta: "Visit the community forum",
       },
       guidance: {
         title: "Transaction Troubleshooting Guide",
-        subtitle: "Common transaction issues and their solutions. Click on any issue to see detailed guidance.",
+        subtitle:
+          "Common transaction issues and their solutions. Click on any issue to see detailed guidance.",
         commonIssues: "Common Issues",
         severity: {
           low: "low",
@@ -2284,9 +2388,11 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         backToAll: "Back to All Issues",
         contactSupport: "Contact Support",
         selectIssue: "Select an Issue",
-        selectIssueHint: "Choose a transaction issue from the list to view detailed troubleshooting steps and solutions.",
+        selectIssueHint:
+          "Choose a transaction issue from the list to view detailed troubleshooting steps and solutions.",
         emergencyTitle: "Emergency: Funds at Risk",
-        emergencyBody: "If you believe your funds are at immediate risk or you've encountered a critical security issue:",
+        emergencyBody:
+          "If you believe your funds are at immediate risk or you've encountered a critical security issue:",
         emergencySupport: "Emergency Support",
         emailEmergency: "Email Emergency Team",
         issues: [
@@ -2294,9 +2400,10 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             id: "transaction-stuck-pending",
             severity: "medium",
             title: "Transaction Stuck Pending",
-            description: "Your transaction is not confirming and remains in pending state.",
+            description:
+              "Your transaction is not confirming and remains in pending state.",
             symptoms: [
-              "Transaction shows as \"pending\" for more than 5 minutes",
+              'Transaction shows as "pending" for more than 5 minutes',
               "No confirmation after multiple refreshes",
               "Gas fee was deducted but transaction not completed",
             ],
@@ -2317,9 +2424,10 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             id: "insufficient-balance",
             severity: "high",
             title: "Insufficient Balance Error",
-            description: "Transaction failed due to insufficient balance in your wallet.",
+            description:
+              "Transaction failed due to insufficient balance in your wallet.",
             symptoms: [
-              "Error message \"Insufficient balance\"",
+              'Error message "Insufficient balance"',
               "Transaction rejected even though you see funds in wallet",
               "Unable to complete swap or transfer",
             ],
@@ -2340,7 +2448,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             id: "wallet-connection",
             severity: "high",
             title: "Wallet Connection Issues",
-            description: "Unable to connect or maintain connection with your wallet.",
+            description:
+              "Unable to connect or maintain connection with your wallet.",
             symptoms: [
               "Wallet connection button not working",
               "Frequent disconnections",
@@ -2367,7 +2476,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             title: "Transaction Failed - Bad Sequence",
             description: "Transaction failed due to sequence number mismatch.",
             symptoms: [
-              "Error message \"bad sequence\"",
+              'Error message "bad sequence"',
               "Transaction rejected immediately",
               "Multiple transactions failing in sequence",
             ],
@@ -2388,7 +2497,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             id: "trustline-issues",
             severity: "medium",
             title: "Trustline Issues",
-            description: "Unable to hold or transact with certain tokens due to trustline problems.",
+            description:
+              "Unable to hold or transact with certain tokens due to trustline problems.",
             symptoms: [
               "Cannot receive specific tokens",
               "Error about trustlines when adding assets",
@@ -2411,7 +2521,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             id: "high-network-fees",
             severity: "low",
             title: "High Network Fees",
-            description: "Transaction fees are higher than expected or changing unexpectedly.",
+            description:
+              "Transaction fees are higher than expected or changing unexpectedly.",
             symptoms: [
               "Gas fees much higher than usual",
               "Fee estimation keeps increasing",
@@ -2441,23 +2552,29 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       stepProgress: "Step {current} of {total}",
       completion: {
         title: "Welcome to NeuroWealth!",
-        description: "You've successfully completed the onboarding process. You're all set to start your investment journey.",
+        description:
+          "You've successfully completed the onboarding process. You're all set to start your investment journey.",
         goToDashboard: "Go to Dashboard",
         reviewOnboarding: "Review Onboarding",
       },
       steps: {
         wallet: { title: "Connect Wallet", description: "Secure your account" },
-        strategy: { title: "Choose Strategy", description: "Set your preferences" },
+        strategy: {
+          title: "Choose Strategy",
+          description: "Set your preferences",
+        },
         deposit: { title: "Make Deposit", description: "Start investing" },
       },
     },
     onboardingSteps: {
       walletConnect: {
         title: "Connect Your Wallet",
-        description: "Choose a wallet to secure your NeuroWealth account. Your wallet will be used to sign transactions and manage your assets.",
+        description:
+          "Choose a wallet to secure your NeuroWealth account. Your wallet will be used to sign transactions and manage your assets.",
         recommended: "Recommended",
         securityNoticeTitle: "Security Notice",
-        securityNoticeBody: "Never share your private keys or seed phrase with anyone. NeuroWealth will never ask for your wallet credentials.",
+        securityNoticeBody:
+          "Never share your private keys or seed phrase with anyone. NeuroWealth will never ask for your wallet credentials.",
         connectButton: "Connect Wallet",
         connectingButton: "Connecting...",
         skipButton: "Skip for Now",
@@ -2473,14 +2590,16 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       },
       firstDeposit: {
         title: "Make Your First Deposit",
-        description: "Start your investment journey by depositing funds into your NeuroWealth account.",
+        description:
+          "Start your investment journey by depositing funds into your NeuroWealth account.",
         selectAssetHeading: "Select Asset",
         balancePrefix: "Balance:",
         depositAmountHeading: "Deposit Amount",
         customAmountPlaceholder: "Enter custom amount",
         totalToDeposit: "Total to Deposit:",
         feeInfoTitle: "Fee Information",
-        feeInfoBody: "Network fees: 0.00001 XLM per operation. No NeuroWealth deposit fees. Your deposit should arrive within 5-10 seconds.",
+        feeInfoBody:
+          "Network fees: 0.00001 XLM per operation. No NeuroWealth deposit fees. Your deposit should arrive within 5-10 seconds.",
         depositButton: "Deposit Funds",
         depositingButton: "Depositing...",
         skipButton: "Skip for Now",
@@ -2494,16 +2613,19 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       },
       strategyOverview: {
         title: "Choose Your Investment Strategy",
-        description: "Select a strategy that matches your risk tolerance and financial goals. You can change this anytime.",
+        description:
+          "Select a strategy that matches your risk tolerance and financial goals. You can change this anytime.",
         recommended: "Recommended",
         riskSuffix: "Risk",
         expectedPrefix: "Expected:",
         infoTitle: "Strategy Information",
-        infoDescription: "Your chosen strategy will determine how your funds are allocated across different assets. You can adjust your strategy or switch to a different one at any time from your dashboard.",
+        infoDescription:
+          "Your chosen strategy will determine how your funds are allocated across different assets. You can adjust your strategy or switch to a different one at any time from your dashboard.",
         continueButton: "Continue with Strategy",
         savingButton: "Saving...",
         saveErrorTitle: "Could not save your strategy preference.",
-        saveErrorDescription: "Your browser blocked local storage. You can try again or continue to the next step — your selection is kept for this session.",
+        saveErrorDescription:
+          "Your browser blocked local storage. You can try again or continue to the next step — your selection is kept for this session.",
         saveErrorRetry: "Try again",
         saveErrorContinue: "Continue anyway",
         skipButton: "Decide Later",
@@ -2515,21 +2637,33 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             description: "Lower risk, steady returns",
             risk: "Low",
             expectedReturn: "5-8% annually",
-            features: ["Stable assets", "Low volatility", "Capital preservation"],
+            features: [
+              "Stable assets",
+              "Low volatility",
+              "Capital preservation",
+            ],
           },
           balanced: {
             name: "Balanced",
             description: "Moderate risk with growth potential",
             risk: "Medium",
             expectedReturn: "8-15% annually",
-            features: ["Diversified portfolio", "Regular rebalancing", "Growth & income"],
+            features: [
+              "Diversified portfolio",
+              "Regular rebalancing",
+              "Growth & income",
+            ],
           },
           aggressive: {
             name: "Aggressive",
             description: "Higher risk for maximum returns",
             risk: "High",
             expectedReturn: "15-25% annually",
-            features: ["High-growth assets", "Active management", "Maximum upside"],
+            features: [
+              "High-growth assets",
+              "Active management",
+              "Maximum upside",
+            ],
           },
         },
       },
@@ -2566,8 +2700,10 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       liveRegion: {
         errorPrefix: "Search error:",
         noResults: "No results found for",
-        resultsAvailable: "search results available. Use arrow keys to navigate.",
-        resultsAvailableSingular: "search result available. Use arrow keys to navigate.",
+        resultsAvailable:
+          "search results available. Use arrow keys to navigate.",
+        resultsAvailableSingular:
+          "search result available. Use arrow keys to navigate.",
       },
       groups: {
         Pages: "Pages",
@@ -2659,7 +2795,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         disconnectFailedFallback: "Failed to disconnect wallet",
         modalMessage:
           "🧠 Connect your Stellar wallet to access NeuroWealth's AI-powered investment strategies and portfolio management tools.",
-        unavailable: "Connecting a wallet is not available on this page. Open the dashboard to connect.",
+        unavailable:
+          "Connecting a wallet is not available on this page. Open the dashboard to connect.",
       },
     },
   },
@@ -2684,19 +2821,22 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
     errors: {
       notFound: {
         title: "Page de tableau de bord introuvable",
-        description: "La page de tableau de bord que vous recherchez n'existe pas ou a été supprimée. Essayez de naviguer en utilisant le menu ou revenez au tableau de bord principal.",
+        description:
+          "La page de tableau de bord que vous recherchez n'existe pas ou a été supprimée. Essayez de naviguer en utilisant le menu ou revenez au tableau de bord principal.",
         backToDashboard: "Retour au tableau de bord",
         goToPortfolio: "Aller au portefeuille",
       },
       unauthorized: {
         title: "Authentification requise",
-        description: "Vous devez vous connecter pour accéder à cette page. Veuillez connecter votre portefeuille ou vous connecter pour continuer.",
+        description:
+          "Vous devez vous connecter pour accéder à cette page. Veuillez connecter votre portefeuille ou vous connecter pour continuer.",
         signIn: "Se connecter",
         backToHome: "Retour à l'accueil",
       },
       serverError: {
         title: "Une erreur s'est produite",
-        description: "Nous avons rencontré une erreur serveur inattendue. Votre compte et vos fonds restent en sécurité. Réessayez ou retournez à l'accueil pendant que nous examinons le problème.",
+        description:
+          "Nous avons rencontré une erreur serveur inattendue. Votre compte et vos fonds restent en sécurité. Réessayez ou retournez à l'accueil pendant que nous examinons le problème.",
         backToHome: "Retour à l'accueil",
         goToDashboard: "Aller au tableau de bord",
       },
@@ -2729,10 +2869,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       connecting: "Connexion en cours...",
       openDashboard: "Ouvrir le tableau de bord",
       learnMore: "En savoir plus ↓",
-      errorNoWallet:
-        "Wallet Freighter introuvable. Veuillez l’installer.",
-      errorFailedConnect:
-        "Échec de la connexion. Veuillez réessayer.",
+      errorNoWallet: "Wallet Freighter introuvable. Veuillez l’installer.",
+      errorFailedConnect: "Échec de la connexion. Veuillez réessayer.",
     },
     features: {
       badge: "Fonctionnalités",
@@ -2902,9 +3040,11 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
     },
     dashboard: {
       realtime: {
-        noEvents: "Aucun événement pour le moment — démarrez le flux pour voir les mises à jour en direct.",
+        noEvents:
+          "Aucun événement pour le moment — démarrez le flux pour voir les mises à jour en direct.",
         simulatedStream: "Flux d'événements simulé",
-        firesEvery: "Déclenche des dépôts, des retraits et des rééquilibrages toutes les 4–9 s",
+        firesEvery:
+          "Déclenche des dépôts, des retraits et des rééquilibrages toutes les 4–9 s",
         start: "Démarrer",
         stop: "Arrêter",
         reset: "Réinitialiser",
@@ -2925,16 +3065,20 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         },
         events: {
           depositTitle: "Dépôt reçu",
-          depositDesc: "+{{amount}} USDC déposés et acheminés vers la stratégie active.",
+          depositDesc:
+            "+{{amount}} USDC déposés et acheminés vers la stratégie active.",
           withdrawalTitle: "Retrait traité",
-          withdrawalDesc: "-{{amount}} de liquidités libérées vers le portefeuille de destination.",
+          withdrawalDesc:
+            "-{{amount}} de liquidités libérées vers le portefeuille de destination.",
           rebalanceTitle: "Rééquilibrage automatique exécuté",
-          rebalanceDesc: "Dérive de la stratégie corrigée. APY amélioré de {{apyGain}} %.",
+          rebalanceDesc:
+            "Dérive de la stratégie corrigée. APY amélioré de {{apyGain}} %.",
         },
       },
       portfolio: {
         overview: "Aperçu NeuroWealth",
-        overviewDesc: "Solde total, rendement, APY, stratégie, allocation et activité récente sur une seule interface d'évaluation, avec une parité mesurable entre les thèmes clair et sombre.",
+        overviewDesc:
+          "Solde total, rendement, APY, stratégie, allocation et activité récente sur une seule interface d'évaluation, avec une parité mesurable entre les thèmes clair et sombre.",
         themePreview: "Aperçu du thème",
         lightMode: "Mode clair",
         darkMode: "Mode sombre",
@@ -2947,19 +3091,24 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         sandbox: "Sandbox",
         theme: "Thème",
         unavailableTitle: "Widgets de portefeuille indisponibles",
-        unavailableDesc: "Le tableau de bord peut réessayer une fois la connectivité à l'API du portefeuille rétablie.",
+        unavailableDesc:
+          "Le tableau de bord peut réessayer une fois la connectivité à l'API du portefeuille rétablie.",
         retryWidgets: "Réessayer les widgets",
         allocationTitle: "Allocation d'actifs",
-        allocationDesc: "Répartition visible des déploiements entre les paniers de stratégie et le capital de réserve.",
+        allocationDesc:
+          "Répartition visible des déploiements entre les paniers de stratégie et le capital de réserve.",
         lines: "lignes d'allocation",
         line: "ligne d'allocation",
-        emptyAllocation: "Aucune allocation pour le moment. Ajoutez un dépôt pour voir les positions déployées et la couverture de réserve.",
+        emptyAllocation:
+          "Aucune allocation pour le moment. Ajoutez un dépôt pour voir les positions déployées et la couverture de réserve.",
         loadSample: "Charger des données d'exemple",
         activityTitle: "Activité récente",
-        activityDesc: "Derniers dépôts, événements de rendement, rééquilibrages et flux de trésorerie programmés.",
+        activityDesc:
+          "Derniers dépôts, événements de rendement, rééquilibrages et flux de trésorerie programmés.",
         events: "événements",
         event: "événement",
-        emptyActivity: "Aucune activité récente. Les dépôts et rééquilibrages apparaîtront ici dès qu'ils se produiront.",
+        emptyActivity:
+          "Aucune activité récente. Les dépôts et rééquilibrages apparaîtront ici dès qu'ils se produiront.",
         noAmount: "Aucun montant",
         activityKindDeposit: "Dépôt",
         activityKindWithdrawal: "Retrait",
@@ -2968,11 +3117,14 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         previewData: "Données d'aperçu",
         unableToLoad: "Impossible de charger les widgets du portefeuille.",
         summaryTotalBalance: "Solde total",
-        summaryTotalBalanceHelper: "Positions actives et réserves protégées confondues.",
+        summaryTotalBalanceHelper:
+          "Positions actives et réserves protégées confondues.",
         summaryTotalYield: "Rendement total",
-        summaryTotalYieldHelper: "Gains nets depuis votre premier dépôt déployé.",
+        summaryTotalYieldHelper:
+          "Gains nets depuis votre premier dépôt déployé.",
         summaryApy: "APY",
-        summaryApyHelper: "Taux pondéré en direct sur la composition de stratégie actuelle.",
+        summaryApyHelper:
+          "Taux pondéré en direct sur la composition de stratégie actuelle.",
         summaryStrategy: "Stratégie",
       },
       overview: {
@@ -2989,10 +3141,12 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         none: "Aucune",
         deposit: "Déposer",
         withdraw: "Retirer",
-        connectWalletPrompt: "Connectez votre portefeuille Freighter pour déposer des fonds.",
+        connectWalletPrompt:
+          "Connectez votre portefeuille Freighter pour déposer des fonds.",
         assetAllocation: "Allocation d'actifs",
         noAllocationData: "Aucune donnée d'allocation",
-        depositFundsAllocation: "Déposez des fonds pour voir votre allocation d'actifs.",
+        depositFundsAllocation:
+          "Déposez des fonds pour voir votre allocation d'actifs.",
         recentActivity: "Activité récente",
         noActivityYet: "Aucune activité pour l'instant",
         transactionsWillAppear: "Vos transactions apparaîtront ici.",
@@ -3015,7 +3169,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       },
       index: {
         title: "Paramètres",
-        subtitle: "Gérez les préférences de votre compte et votre portefeuille connecté.",
+        subtitle:
+          "Gérez les préférences de votre compte et votre portefeuille connecté.",
         onboardingTitle: "Configuration initiale",
         appearance: {
           title: "Apparence",
@@ -3025,7 +3180,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         profile: {
           title: "Profil",
           displayTitle: "Nom d'affichage et Préférences",
-          displayDesc: "Modifiez votre nom d'affichage, vos paramètres régionaux, votre fuseau horaire et le format de votre devise.",
+          displayDesc:
+            "Modifiez votre nom d'affichage, vos paramètres régionaux, votre fuseau horaire et le format de votre devise.",
           editAction: "Modifier le profil",
           regionTitle: "Langue et Région",
           regionDesc: "Modifiez vos paramètres régionaux et d'affichage.",
@@ -3034,36 +3190,42 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         wallet: {
           title: "Portefeuille",
           connectedTitle: "Portefeuille connecté",
-          connectedDesc: "Connexion du portefeuille Freighter pour la signature des transactions.",
+          connectedDesc:
+            "Connexion du portefeuille Freighter pour la signature des transactions.",
           networkTitle: "Réseau",
           networkDesc: "Basculer entre Stellar Testnet et Mainnet.",
         },
         notifications: {
           title: "Notifications",
           emailTitle: "Alertes par e-mail",
-          emailDesc: "Recevez des notifications par e-mail pour les dépôts, retraits et rééquilibrages.",
+          emailDesc:
+            "Recevez des notifications par e-mail pour les dépôts, retraits et rééquilibrages.",
           whatsappTitle: "Notifications WhatsApp",
           whatsappDesc: "Recevez des mises à jour via la messagerie WhatsApp.",
         },
         security: {
           title: "Sécurité",
           twoFactorTitle: "Authentification à deux facteurs",
-          twoFactorDesc: "Ajoutez une couche de sécurité supplémentaire à votre compte.",
+          twoFactorDesc:
+            "Ajoutez une couche de sécurité supplémentaire à votre compte.",
           sessionTitle: "Gestion de session",
           sessionDesc: "Afficher et révoquer les sessions actives.",
         },
         region: {
           title: "Région",
           currencyTitle: "Affichage de la devise",
-          currencyDesc: "Choisissez votre devise d'affichage préférée (USD, EUR, GBP).",
+          currencyDesc:
+            "Choisissez votre devise d'affichage préférée (USD, EUR, GBP).",
           openAction: "Ouvrir le profil",
         },
       },
       preferences: {
         title: "Préférences",
-        subtitle: "Gérer la langue, le fuseau horaire et les paramètres de devise",
+        subtitle:
+          "Gérer la langue, le fuseau horaire et les paramètres de devise",
         savedSuccess: "Préférences enregistrées avec succès",
-        saveError: "Échec de l'enregistrement des préférences. Veuillez réessayer.",
+        saveError:
+          "Échec de l'enregistrement des préférences. Veuillez réessayer.",
         localisation: {
           title: "Localisation",
           desc: "Préférences de langue et d'affichage régional",
@@ -3094,20 +3256,26 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       },
       notifications: {
         title: "Notifications",
-        subtitle: "Gérer les alertes que nous envoyons par e-mail, activité du compte et événements de sécurité.",
+        subtitle:
+          "Gérer les alertes que nous envoyons par e-mail, activité du compte et événements de sécurité.",
         channels: {
           title: "Canaux de diffusion",
           desc: "Choisissez les mises à jour qui arrivent dans vos boîtes de réception, tableaux de bord et résumés hebdomadaires.",
           emailTitle: "Notifications par e-mail",
-          emailDesc: "Recevez les mises à jour de livraison et les avis de compte dans votre boîte de réception.",
+          emailDesc:
+            "Recevez les mises à jour de livraison et les avis de compte dans votre boîte de réception.",
           transactionTitle: "Alertes de transaction",
-          transactionDesc: "Envoyer une notification à chaque dépôt, retrait ou rééquilibrage complété.",
+          transactionDesc:
+            "Envoyer une notification à chaque dépôt, retrait ou rééquilibrage complété.",
           weeklyTitle: "Résumé hebdomadaire",
-          weeklyDesc: "Regrouper les résumés de performance et les points saillants en une mise à jour hebdomadaire.",
+          weeklyDesc:
+            "Regrouper les résumés de performance et les points saillants en une mise à jour hebdomadaire.",
           productTitle: "Mises à jour du produit",
-          productDesc: "Découvrez les lancements, les expériences et les améliorations de la plateforme.",
+          productDesc:
+            "Découvrez les lancements, les expériences et les améliorations de la plateforme.",
           securityTitle: "Alertes de sécurité",
-          securityDesc: "Notifications critiques de connexion, de portefeuille et d'activité suspecte.",
+          securityDesc:
+            "Notifications critiques de connexion, de portefeuille et d'activité suspecte.",
         },
         summary: {
           title: "Résumé actuel",
@@ -3140,29 +3308,35 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         },
         toast: {
           savedTitle: "Préférences enregistrées",
-          savedDesc: "Vos règles de notification ont été mises à jour pour les futures activités du compte.",
+          savedDesc:
+            "Vos règles de notification ont été mises à jour pour les futures activités du compte.",
           failTitle: "Échec de l'enregistrement",
-          failDesc: "Les alertes de sécurité sont requises dans ce flux simulé. Réactivez-les et réessayez.",
+          failDesc:
+            "Les alertes de sécurité sont requises dans ce flux simulé. Réactivez-les et réessayez.",
         },
         banner: {
           savedTitle: "Préférences de notification enregistrées",
           failTitle: "Impossible d'enregistrer votre sélection actuelle",
-          failDesc: "Ce chemin d'échec simulé bloque intentionnellement la sauvegarde lorsque les alertes de sécurité sont désactivées.",
+          failDesc:
+            "Ce chemin d'échec simulé bloque intentionnellement la sauvegarde lorsque les alertes de sécurité sont désactivées.",
         },
       },
       security: {
         title: "Sécurité",
-        subtitle: "Gérez le mot de passe, l'authentification à deux facteurs et les alertes de connexion de votre compte.",
+        subtitle:
+          "Gérez le mot de passe, l'authentification à deux facteurs et les alertes de connexion de votre compte.",
         banner: {
           success: "Paramètres de sécurité mis à jour avec succès",
-          error: "Échec de la mise à jour des paramètres de sécurité. Veuillez réessayer.",
+          error:
+            "Échec de la mise à jour des paramètres de sécurité. Veuillez réessayer.",
         },
         password: {
           title: "Mot de passe",
           desc: "Protégez votre compte avec un mot de passe fort et régulièrement mis à jour.",
           lastChangedLabel: "Dernière modification",
           daysAgoSuffix: "jours",
-          warning: "Votre mot de passe date de plus de 90 jours. Pensez à le mettre à jour.",
+          warning:
+            "Votre mot de passe date de plus de 90 jours. Pensez à le mettre à jour.",
           changeAction: "Changer le mot de passe",
         },
         passwordStrength: {
@@ -3177,8 +3351,10 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
           title: "Authentification à deux facteurs",
           desc: "Ajoutez une couche de sécurité supplémentaire à votre compte.",
           enableLabel: "Activer l'authentification à deux facteurs",
-          enabledHint: "L'authentification à deux facteurs protège votre compte.",
-          disabledHint: "Activez l'authentification à deux facteurs pour une meilleure protection.",
+          enabledHint:
+            "L'authentification à deux facteurs protège votre compte.",
+          disabledHint:
+            "Activez l'authentification à deux facteurs pour une meilleure protection.",
         },
         loginAlerts: {
           title: "Alertes de connexion",
@@ -3207,7 +3383,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       },
       privacy: {
         title: "Confidentialité",
-        subtitle: "Contrôlez la façon dont NeuroWealth utilise les cookies et les données sur votre appareil.",
+        subtitle:
+          "Contrôlez la façon dont NeuroWealth utilise les cookies et les données sur votre appareil.",
         cookieSection: {
           title: "Préférences cookies & confidentialité",
           desc: "Consultez votre statut de consentement actuel et ajustez les catégories de cookies actives.",
@@ -3216,7 +3393,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       strategies: {
         eyebrow: "Paramètres",
         title: "Choisissez votre stratégie",
-        description: "Sélectionnez le profil de risque/rendement qui correspond à vos objectifs. Vos positions actives seront rééquilibrées lors du prochain cycle programmé.",
+        description:
+          "Sélectionnez le profil de risque/rendement qui correspond à vos objectifs. Vos positions actives seront rééquilibrées lors du prochain cycle programmé.",
         backToPortfolio: "Retour au portefeuille",
         currentBadge: "Actuelle",
         activeStrategyButton: "Stratégie active",
@@ -3228,7 +3406,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
           riskLevelLabel: "Niveau de risque",
         },
         success: {
-          updated: "Stratégie mise à jour vers {{strategy}}. Le rééquilibrage s'appliquera au prochain cycle programmé.",
+          updated:
+            "Stratégie mise à jour vers {{strategy}}. Le rééquilibrage s'appliquera au prochain cycle programmé.",
         },
         confirmModal: {
           title: "Confirmer le changement de stratégie",
@@ -3244,29 +3423,35 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
           conservative: {
             title: "Conservateur",
             riskLabel: "Risque faible",
-            description: "Prêt en stablecoins et couverture de réserve inactive. Préservation du capital avec rendement prévisible et exposition minimale aux baisses.",
+            description:
+              "Prêt en stablecoins et couverture de réserve inactive. Préservation du capital avec rendement prévisible et exposition minimale aux baisses.",
             primaryAction: "Choisir Conservateur",
           },
           balanced: {
             title: "Équilibré",
             riskLabel: "Risque moyen",
-            description: "Rendement réparti entre le prêt Blend, la liquidité DEX et une réserve stable. Idéal pour une croissance régulière avec une volatilité maîtrisée.",
+            description:
+              "Rendement réparti entre le prêt Blend, la liquidité DEX et une réserve stable. Idéal pour une croissance régulière avec une volatilité maîtrisée.",
             primaryAction: "Choisir Équilibré",
           },
           growth: {
             title: "Croissance",
             riskLabel: "Risque élevé",
-            description: "Mise sur les programmes d'incitation, le rééquilibrage actif et des positions à volatilité plus élevée. Potentiel maximal avec risque accru.",
+            description:
+              "Mise sur les programmes d'incitation, le rééquilibrage actif et des positions à volatilité plus élevée. Potentiel maximal avec risque accru.",
             primaryAction: "Choisir Croissance",
           },
         },
-        loadError: "Impossible de charger votre stratégie enregistrée. Vous pouvez tout de même en choisir une ci-dessous.",
-        saveError: "Échec de l'enregistrement de la stratégie. Veuillez réessayer.",
+        loadError:
+          "Impossible de charger votre stratégie enregistrée. Vous pouvez tout de même en choisir une ci-dessous.",
+        saveError:
+          "Échec de l'enregistrement de la stratégie. Veuillez réessayer.",
         retry: "Réessayer",
       },
       onboarding: {
         title: "Paramètres d'intégration",
-        subtitle: "Gérez votre progression d'intégration et révisez les étapes de configuration.",
+        subtitle:
+          "Gérez votre progression d'intégration et révisez les étapes de configuration.",
         statusLabel: "Statut",
         statusCompleted: "Terminé",
         statusInProgress: "En cours",
@@ -3277,13 +3462,16 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         reviewAction: "Revoir l'intégration",
         resetAction: "Réinitialiser l'intégration",
         resetting: "Réinitialisation...",
-        confirmReset: "Voulez-vous vraiment réinitialiser le processus d'intégration ? Vous pourrez suivre à nouveau la configuration.",
+        confirmReset:
+          "Voulez-vous vraiment réinitialiser le processus d'intégration ? Vous pourrez suivre à nouveau la configuration.",
         toastFailTitle: "Échec de la réinitialisation de l'intégration",
         toastFailDesc: "Veuillez réessayer.",
         helpReviewLabel: "Revoir l'intégration :",
-        helpReviewDesc: "Parcourez à nouveau les étapes de configuration sans modifier vos paramètres actuels.",
+        helpReviewDesc:
+          "Parcourez à nouveau les étapes de configuration sans modifier vos paramètres actuels.",
         helpResetLabel: "Réinitialiser l'intégration :",
-        helpResetDesc: "Effacez toute la progression d'intégration et recommencez depuis le début.",
+        helpResetDesc:
+          "Effacez toute la progression d'intégration et recommencez depuis le début.",
       },
       themeSelector: {
         ariaLabel: "Sélection du thème",
@@ -3299,7 +3487,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       flow: {
         eyebrow: "Flux de transaction",
         heading: "Flux de dépôt et de retrait",
-        intro: "Validez les montants et les conditions du portefeuille, confirmez les frais et les références de demande, puis consultez les états en attente, réussi et échec depuis une seule interface adaptée au mobile.",
+        intro:
+          "Validez les montants et les conditions du portefeuille, confirmez les frais et les références de demande, puis consultez les états en attente, réussi et échec depuis une seule interface adaptée au mobile.",
         themePreview: "Aperçu du thème",
         lightMode: "Mode clair",
         darkMode: "Mode sombre",
@@ -3333,7 +3522,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       },
       recovery: {
         error: "Erreur",
-        includeReference: "Indiquez cette référence lorsque vous contactez le support.",
+        includeReference:
+          "Indiquez cette référence lorsque vous contactez le support.",
         tryAgain: "Veuillez réessayer.",
         reviewUpdate: "Veuillez vérifier et mettre à jour vos informations.",
       },
@@ -3344,47 +3534,58 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         withdrawalAmount: "Montant du retrait",
         totalDebit: "Débit total",
         netDestinationAmount: "Montant net de destination",
-        shareReference: "Communiquez cette référence au support si vous avez besoin d'aide pour retracer la demande.",
-        confirmAfterReview: "Confirmez après avoir vérifié le montant, les frais et la référence.",
+        shareReference:
+          "Communiquez cette référence au support si vous avez besoin d'aide pour retracer la demande.",
+        confirmAfterReview:
+          "Confirmez après avoir vérifié le montant, les frais et la référence.",
         back: "Retour",
         submitting: "Envoi en cours...",
       },
       form: {
         available: "Disponible {amount}",
         max: "Max",
-        amountValid: "Le montant semble valide pour l'étape de confirmation suivante.",
+        amountValid:
+          "Le montant semble valide pour l'étape de confirmation suivante.",
         disconnect: "Déconnecter",
         reconnect: "Reconnecter",
-        depositUsesWallet: "Le dépôt utilise le portefeuille de financement connecté indiqué ci-dessus.",
+        depositUsesWallet:
+          "Le dépôt utilise le portefeuille de financement connecté indiqué ci-dessus.",
         disconnectVault: "Déconnecter le coffre",
         reconnectVault: "Reconnecter le coffre",
-        destinationValid: "L'adresse de destination respecte le format de clé publique Stellar.",
-        anchoredNote: "L'action principale reste ancrée en bas sur mobile pour les formulaires plus longs.",
+        destinationValid:
+          "L'adresse de destination respecte le format de clé publique Stellar.",
+        anchoredNote:
+          "L'action principale reste ancrée en bas sur mobile pour les formulaires plus longs.",
         preparing: "Préparation...",
       },
       pending: {
         processing: "Traitement de la transaction",
-        keepReference: "Gardez cette référence visible pendant que la transaction traverse le réseau.",
+        keepReference:
+          "Gardez cette référence visible pendant que la transaction traverse le réseau.",
         requestedAmount: "Montant demandé",
         settlementTarget: "Cible de règlement",
       },
       receipt: {
         success: "Réussi",
         failed: "Échec",
-        receiptIncludes: "Le reçu inclut le montant, les frais et la référence pour le suivi.",
-        retryAfterReview: "Réessayez après avoir vérifié l'état de validation et le devis mis à jour.",
+        receiptIncludes:
+          "Le reçu inclut le montant, les frais et la référence pour le suivi.",
+        retryAfterReview:
+          "Réessayez après avoir vérifié l'état de validation et le devis mis à jour.",
         creditedAmount: "Montant crédité",
         destinationAmount: "Montant de destination",
         settledAt: "Réglé le",
         startNew: "Commencez une nouvelle transaction ou changez de flux.",
-        retryUpdated: "Réessayez après avoir vérifié les détails de validation mis à jour.",
+        retryUpdated:
+          "Réessayez après avoir vérifié les détails de validation mis à jour.",
         newTransaction: "Nouvelle transaction",
         switchFlow: "Changer de flux",
       },
       history: {
         eyebrow: "Activité",
         title: "Historique des transactions",
-        intro: "Historique complet des dépôts, retraits et rééquilibrages. Cliquez sur un hash de transaction pour l'afficher dans l'explorateur Stellar.",
+        intro:
+          "Historique complet des dépôts, retraits et rééquilibrages. Cliquez sur un hash de transaction pour l'afficher dans l'explorateur Stellar.",
         all: "Tous",
         deposits: "Dépôts",
         withdrawals: "Retraits",
@@ -3397,8 +3598,10 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         kindRebalance: "Rééquilibrage",
         noMatching: "Aucune transaction correspondante",
         noHistory: "Aucun historique de transactions pour le moment",
-        adjustFilters: "Essayez d'ajuster vos filtres ou d'effacer la plage de dates.",
-        firstDeposit: "Effectuez votre premier dépôt pour commencer à constituer votre historique.",
+        adjustFilters:
+          "Essayez d'ajuster vos filtres ou d'effacer la plage de dates.",
+        firstDeposit:
+          "Effectuez votre premier dépôt pour commencer à constituer votre historique.",
         clearAllFilters: "Effacer tous les filtres",
         makeDeposit: "Effectuer un dépôt",
         showing: "Affichage de",
@@ -3439,52 +3642,73 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       domain: {
         context: {
           withdrawFunds: "Retirer des fonds",
-          withdrawIntro: "Retirez le capital réglé de NeuroWealth avec une validation claire et un reçu traçable.",
+          withdrawIntro:
+            "Retirez le capital réglé de NeuroWealth avec une validation claire et un reçu traçable.",
           reviewWithdrawal: "Vérifier le retrait",
           confirmWithdrawal: "Confirmer le retrait",
           withdrawalAmount: "Montant du retrait",
-          withdrawHint: "Le retrait minimum est de 10 USDC. Les montants supérieurs à 10 000 USDC peuvent nécessiter un contrôle supplémentaire de la trésorerie.",
+          withdrawHint:
+            "Le retrait minimum est de 10 USDC. Les montants supérieurs à 10 000 USDC peuvent nécessiter un contrôle supplémentaire de la trésorerie.",
           destinationWallet: "Portefeuille de destination",
-          destinationHint: "Saisissez une adresse publique Stellar commençant par G. Nous la validons avant la confirmation.",
+          destinationHint:
+            "Saisissez une adresse publique Stellar commençant par G. Nous la validons avant la confirmation.",
           vaultReady: "Compte du coffre prêt",
           sameDay: "Règlement le jour même",
           treasuryReview: "Un contrôle de la trésorerie peut s'appliquer",
           addCapital: "Ajouter du capital",
-          depositIntro: "Déposez des USDC depuis votre portefeuille connecté et confirmez le montant, les frais et la référence de la demande avant l'envoi.",
+          depositIntro:
+            "Déposez des USDC depuis votre portefeuille connecté et confirmez le montant, les frais et la référence de la demande avant l'envoi.",
           reviewDeposit: "Vérifier le dépôt",
           confirmDeposit: "Confirmer le dépôt",
           depositAmount: "Montant du dépôt",
-          depositHint: "Le dépôt minimum est de 10 USDC. Les frais du réseau Stellar sont distincts du montant crédité.",
+          depositHint:
+            "Le dépôt minimum est de 10 USDC. Les frais du réseau Stellar sont distincts du montant crédité.",
           fundingWallet: "Portefeuille de financement",
-          fundingHint: "Utilisez le portefeuille Freighter connecté pour l'étape de financement. Une déconnexion bloque l'envoi jusqu'à la reconnexion.",
+          fundingHint:
+            "Utilisez le portefeuille Freighter connecté pour l'étape de financement. Une déconnexion bloque l'envoi jusqu'à la reconnexion.",
           freighterConnected: "Freighter connecté",
           usuallyCompletes: "Se termine généralement en moins de 20 secondes",
           networkFee: "Frais de réseau affichés lors de la confirmation",
         },
         validation: {
-          connectFunding: "Connectez un portefeuille de financement avant d'envoyer un dépôt.",
-          reconnectVault: "Reconnectez votre portefeuille de coffre avant de retirer des fonds.",
+          connectFunding:
+            "Connectez un portefeuille de financement avant d'envoyer un dépôt.",
+          reconnectVault:
+            "Reconnectez votre portefeuille de coffre avant de retirer des fonds.",
           enterAmount: "Saisissez un montant pour continuer.",
           validAmount: "Saisissez un montant valide supérieur à 0.",
-          minDeposit: (min: number) => `Le montant minimum du dépôt est de ${min} USDC.`,
-          minWithdrawal: (min: number) => `Le montant minimum du retrait est de ${min} USDC.`,
-          fundingAvailable: (amt: string) => `Le portefeuille de financement ne dispose que de ${amt} USDC.`,
-          withdrawAvailable: (amt: string) => `Le montant disponible pour le retrait est de ${amt} USDC.`,
-          enterDestination: "Saisissez une adresse de portefeuille de destination.",
-          validStellarAddress: "Utilisez une adresse publique Stellar valide commençant par G.",
+          minDeposit: (min: number) =>
+            `Le montant minimum du dépôt est de ${min} USDC.`,
+          minWithdrawal: (min: number) =>
+            `Le montant minimum du retrait est de ${min} USDC.`,
+          fundingAvailable: (amt: string) =>
+            `Le portefeuille de financement ne dispose que de ${amt} USDC.`,
+          withdrawAvailable: (amt: string) =>
+            `Le montant disponible pour le retrait est de ${amt} USDC.`,
+          enterDestination:
+            "Saisissez une adresse de portefeuille de destination.",
+          validStellarAddress:
+            "Utilisez une adresse publique Stellar valide commençant par G.",
         },
         pending: {
           statusLabel: "En attente sur Stellar",
-          submittingDeposit: "Envoi de votre dépôt et attente de la confirmation du réseau.",
-          submittingWithdrawal: "Envoi de votre retrait et attente du règlement de la liquidité.",
-          feeExpired: "L'estimation des frais de réseau a expiré avant l'envoi. Actualisez le devis et réessayez.",
-          liquidityChanged: "La liquidité de la trésorerie a changé en cours de route. Réessayez après avoir vérifié le montant mis à jour.",
+          submittingDeposit:
+            "Envoi de votre dépôt et attente de la confirmation du réseau.",
+          submittingWithdrawal:
+            "Envoi de votre retrait et attente du règlement de la liquidité.",
+          feeExpired:
+            "L'estimation des frais de réseau a expiré avant l'envoi. Actualisez le devis et réessayez.",
+          liquidityChanged:
+            "La liquidité de la trésorerie a changé en cours de route. Réessayez après avoir vérifié le montant mis à jour.",
         },
         receipt: {
-          depositConfirmed: "Dépôt confirmé et ajouté à votre stratégie active.",
-          withdrawalConfirmed: "Retrait confirmé et prêt pour votre portefeuille de destination.",
+          depositConfirmed:
+            "Dépôt confirmé et ajouté à votre stratégie active.",
+          withdrawalConfirmed:
+            "Retrait confirmé et prêt pour votre portefeuille de destination.",
           failed: "La transaction a échoué avant le règlement final.",
-          explorerAvailable: "Référence de l'explorateur disponible après l'intégration du backend",
+          explorerAvailable:
+            "Référence de l'explorateur disponible après l'intégration du backend",
         },
         statusChips: {
           walletRequired: "Portefeuille requis",
@@ -3493,19 +3717,26 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         },
         recovery: {
           networkErrorTitle: "Connexion perdue",
-          networkErrorDesc: "Votre connexion au service a été interrompue. Vérifiez votre réseau et réessayez, ou contactez le support si le problème persiste.",
+          networkErrorDesc:
+            "Votre connexion au service a été interrompue. Vérifiez votre réseau et réessayez, ou contactez le support si le problème persiste.",
           timeoutTitle: "Délai d'attente dépassé",
-          timeoutDesc: "Le serveur a mis trop de temps à répondre. Votre montant et les paramètres de votre portefeuille sont conservés. Réessayez la demande ou modifiez votre montant puis réessayez.",
+          timeoutDesc:
+            "Le serveur a mis trop de temps à répondre. Votre montant et les paramètres de votre portefeuille sont conservés. Réessayez la demande ou modifiez votre montant puis réessayez.",
           serverErrorTitle: "Le service rencontre des problèmes",
-          serverErrorDesc: "Le service est temporairement indisponible ou rencontre des problèmes. Vos informations sont conservées. Réessayez dans quelques instants ou contactez le support pour obtenir de l'aide.",
+          serverErrorDesc:
+            "Le service est temporairement indisponible ou rencontre des problèmes. Vos informations sont conservées. Réessayez dans quelques instants ou contactez le support pour obtenir de l'aide.",
           validationErrorTitle: "Échec de la validation",
-          validationErrorDesc: "Le montant ou les informations du portefeuille n'ont pas passé la validation. Vérifiez vos saisies et corrigez-les avant de réessayer.",
+          validationErrorDesc:
+            "Le montant ou les informations du portefeuille n'ont pas passé la validation. Vérifiez vos saisies et corrigez-les avant de réessayer.",
           quotaErrorTitle: "Le montant dépasse la limite",
-          quotaErrorDesc: "Le montant dépasse votre solde disponible ou votre limite de transaction. Saisissez un montant inférieur et réessayez.",
+          quotaErrorDesc:
+            "Le montant dépasse votre solde disponible ou votre limite de transaction. Saisissez un montant inférieur et réessayez.",
           stateConflictTitle: "L'état du compte a changé",
-          stateConflictDesc: "Le solde de votre compte, votre portefeuille ou l'état de la transaction a changé. Vérifiez votre solde et les paramètres de votre portefeuille, puis réessayez.",
+          stateConflictDesc:
+            "Le solde de votre compte, votre portefeuille ou l'état de la transaction a changé. Vérifiez votre solde et les paramètres de votre portefeuille, puis réessayez.",
           unknownErrorTitle: "Une erreur s'est produite",
-          unknownErrorDesc: "Une erreur inattendue s'est produite lors du traitement de votre transaction. Vos informations sont conservées. Réessayez ou contactez le support pour obtenir de l'aide.",
+          unknownErrorDesc:
+            "Une erreur inattendue s'est produite lors du traitement de votre transaction. Vos informations sont conservées. Réessayez ou contactez le support pour obtenir de l'aide.",
           actionRetry: "Réessayer la demande",
           actionEdit: "Modifier les détails",
           actionSupport: "Contacter le support",
@@ -3542,7 +3773,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         details: "Détails",
       },
       noEvents: "Aucun événement trouvé",
-      loadError: "Impossible de charger les événements d'audit. Veuillez réessayer.",
+      loadError:
+        "Impossible de charger les événements d'audit. Veuillez réessayer.",
       retry: "Réessayer",
       notAvailable: "N/D",
       expandDetails: "Afficher les détails",
@@ -3570,7 +3802,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
     },
     profile: {
       pageTitleFallback: "Votre profil",
-      pageSubtitle: "Gérez les détails du compte, les préférences et les paramètres d'affichage",
+      pageSubtitle:
+        "Gérez les détails du compte, les préférences et les paramètres d'affichage",
       editProfile: "Modifier le profil",
       breadcrumbLabel: "fil d'Ariane",
       breadcrumbSettings: "Paramètres",
@@ -3606,8 +3839,10 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       },
       errors: {
         displayNameRequired: "Le nom d'affichage est obligatoire.",
-        displayNameMin: "Le nom d'affichage doit contenir au moins 2 caractères.",
-        displayNameMax: "Le nom d'affichage doit contenir 40 caractères maximum.",
+        displayNameMin:
+          "Le nom d'affichage doit contenir au moins 2 caractères.",
+        displayNameMax:
+          "Le nom d'affichage doit contenir 40 caractères maximum.",
         localeRequired: "Veuillez sélectionner une langue.",
         timezoneRequired: "Veuillez sélectionner un fuseau horaire.",
         currencyRequired: "Veuillez sélectionner un format de devise.",
@@ -3625,7 +3860,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         faqSingular: "question",
         faqPlural: "questions",
         noResults: "Aucune question ne correspond à votre recherche.",
-        noResultsHint: "Essayez de modifier vos termes de recherche ou le filtre de catégorie.",
+        noResultsHint:
+          "Essayez de modifier vos termes de recherche ou le filtre de catégorie.",
         categories: {
           all: "Toutes",
           gettingStarted: "Premiers pas",
@@ -3717,17 +3953,24 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         categoryRequired: "Sélectionnez une catégorie d'assistance",
         messageRequired: "Le message est obligatoire",
         messageRange: "Le message doit comporter entre 10 et {max} caractères",
-        transactionLookupFailed: "Nous n'avons pas pu vérifier cette référence de transaction dans la recherche simulée.",
-        submitFailed: "Échec de l'envoi de la demande d'assistance. Veuillez réessayer plus tard.",
-        contactSectionError: "Complétez vos coordonnées avant que nous puissions vous répondre.",
-        requestSectionError: "Vérifiez les détails de la demande et corrigez les problèmes signalés.",
+        transactionLookupFailed:
+          "Nous n'avons pas pu vérifier cette référence de transaction dans la recherche simulée.",
+        submitFailed:
+          "Échec de l'envoi de la demande d'assistance. Veuillez réessayer plus tard.",
+        contactSectionError:
+          "Complétez vos coordonnées avant que nous puissions vous répondre.",
+        requestSectionError:
+          "Vérifiez les détails de la demande et corrigez les problèmes signalés.",
         successTitle: "Demande d'assistance envoyée",
-        successBody: "Votre demande est en file d'attente et un e-mail de confirmation vous sera envoyé.",
+        successBody:
+          "Votre demande est en file d'attente et un e-mail de confirmation vous sera envoyé.",
         referenceId: "ID de référence",
         submitAnother: "Envoyer une autre demande",
         title: "Contacter l'assistance",
-        subtitle: "Les modèles de validation partagés couvrent ici les champs obligatoires, le format, les plages et les vérifications de type asynchrone.",
-        errorSummaryTitle: "Veuillez corriger les erreurs du formulaire d'assistance ci-dessous.",
+        subtitle:
+          "Les modèles de validation partagés couvrent ici les champs obligatoires, le format, les plages et les vérifications de type asynchrone.",
+        errorSummaryTitle:
+          "Veuillez corriger les erreurs du formulaire d'assistance ci-dessous.",
         contactDetails: "Coordonnées",
         requestDetails: "Détails de la demande",
         nameLabel: "Nom",
@@ -3738,7 +3981,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         subjectHint: "Obligatoire",
         subjectPlaceholder: "Brève description de votre problème",
         transactionIdLabel: "ID de transaction",
-        transactionIdHintBefore: "Vérification asynchrone simulée : les références contenant",
+        transactionIdHintBefore:
+          "Vérification asynchrone simulée : les références contenant",
         transactionIdHintAfter: "échouent à la recherche.",
         transactionIdPlaceholder: "Facultatif : TX-123...",
         messageLabel: "Message",
@@ -3747,13 +3991,16 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         submitting: "Envoi en cours...",
         submit: "Envoyer la demande",
         otherOptions: "Autres options d'assistance",
-        liveChat: "Chat en direct : disponible 24 h/24, 7 j/7 pour les urgences.",
+        liveChat:
+          "Chat en direct : disponible 24 h/24, 7 j/7 pour les urgences.",
         emailSupport: "Assistance par e-mail : support@neurowealth.com",
-        forum: "Forum communautaire : obtenez de l'aide auprès d'autres utilisateurs.",
+        forum:
+          "Forum communautaire : obtenez de l'aide auprès d'autres utilisateurs.",
       },
       guidance: {
         title: "Guide de dépannage des transactions",
-        subtitle: "Problèmes de transaction courants et leurs solutions. Cliquez sur un problème pour voir les conseils détaillés.",
+        subtitle:
+          "Problèmes de transaction courants et leurs solutions. Cliquez sur un problème pour voir les conseils détaillés.",
         commonIssues: "Problèmes courants",
         severity: {
           low: "faible",
@@ -3770,9 +4017,11 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         backToAll: "Retour à tous les problèmes",
         contactSupport: "Contacter l'assistance",
         selectIssue: "Sélectionnez un problème",
-        selectIssueHint: "Choisissez un problème de transaction dans la liste pour afficher les étapes de dépannage et les solutions détaillées.",
+        selectIssueHint:
+          "Choisissez un problème de transaction dans la liste pour afficher les étapes de dépannage et les solutions détaillées.",
         emergencyTitle: "Urgence : fonds en danger",
-        emergencyBody: "Si vous pensez que vos fonds sont immédiatement menacés ou que vous avez rencontré un problème de sécurité critique :",
+        emergencyBody:
+          "Si vous pensez que vos fonds sont immédiatement menacés ou que vous avez rencontré un problème de sécurité critique :",
         emergencySupport: "Assistance d'urgence",
         emailEmergency: "Écrire à l'équipe d'urgence",
         issues: [
@@ -3780,7 +4029,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             id: "transaction-stuck-pending",
             severity: "medium",
             title: "Transaction bloquée en attente",
-            description: "Votre transaction n'est pas confirmée et reste en attente.",
+            description:
+              "Votre transaction n'est pas confirmée et reste en attente.",
             symptoms: [
               "La transaction reste « en attente » pendant plus de 5 minutes",
               "Aucune confirmation après plusieurs actualisations",
@@ -3803,7 +4053,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             id: "insufficient-balance",
             severity: "high",
             title: "Erreur de solde insuffisant",
-            description: "La transaction a échoué en raison d'un solde insuffisant dans votre portefeuille.",
+            description:
+              "La transaction a échoué en raison d'un solde insuffisant dans votre portefeuille.",
             symptoms: [
               "Message d'erreur « Solde insuffisant »",
               "Transaction rejetée alors que des fonds apparaissent dans le portefeuille",
@@ -3826,7 +4077,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             id: "wallet-connection",
             severity: "high",
             title: "Problèmes de connexion du portefeuille",
-            description: "Impossible de connecter votre portefeuille ou de maintenir la connexion.",
+            description:
+              "Impossible de connecter votre portefeuille ou de maintenir la connexion.",
             symptoms: [
               "Le bouton de connexion du portefeuille ne fonctionne pas",
               "Déconnexions fréquentes",
@@ -3851,7 +4103,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             id: "bad-sequence",
             severity: "medium",
             title: "Transaction échouée - Mauvaise séquence",
-            description: "La transaction a échoué à cause d'un numéro de séquence incorrect.",
+            description:
+              "La transaction a échoué à cause d'un numéro de séquence incorrect.",
             symptoms: [
               "Message d'erreur « bad sequence »",
               "Transaction rejetée immédiatement",
@@ -3874,7 +4127,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             id: "trustline-issues",
             severity: "medium",
             title: "Problèmes de ligne de confiance",
-            description: "Impossible de détenir certains jetons ou de transiger avec eux en raison de problèmes de ligne de confiance.",
+            description:
+              "Impossible de détenir certains jetons ou de transiger avec eux en raison de problèmes de ligne de confiance.",
             symptoms: [
               "Impossible de recevoir certains jetons",
               "Erreur liée aux lignes de confiance lors de l'ajout d'actifs",
@@ -3897,7 +4151,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             id: "high-network-fees",
             severity: "low",
             title: "Frais de réseau élevés",
-            description: "Les frais de transaction sont plus élevés que prévu ou changent de façon inattendue.",
+            description:
+              "Les frais de transaction sont plus élevés que prévu ou changent de façon inattendue.",
             symptoms: [
               "Frais bien plus élevés que d'habitude",
               "L'estimation des frais ne cesse d'augmenter",
@@ -3921,29 +4176,42 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
     },
     onboardingFlow: {
       heading: "Commencez avec NeuroWealth",
-      subtitle: "Suivez ces étapes simples pour configurer votre compte d'investissement",
+      subtitle:
+        "Suivez ces étapes simples pour configurer votre compte d'investissement",
       back: "Retour",
       skipAll: "Tout passer",
       stepProgress: "Étape {current} sur {total}",
       completion: {
         title: "Bienvenue sur NeuroWealth !",
-        description: "Vous avez terminé le processus d'intégration. Vous êtes prêt à commencer votre parcours d'investissement.",
+        description:
+          "Vous avez terminé le processus d'intégration. Vous êtes prêt à commencer votre parcours d'investissement.",
         goToDashboard: "Aller au tableau de bord",
         reviewOnboarding: "Revoir l'intégration",
       },
       steps: {
-        wallet: { title: "Connecter le wallet", description: "Sécurisez votre compte" },
-        strategy: { title: "Choisir la stratégie", description: "Définissez vos préférences" },
-        deposit: { title: "Effectuer un dépôt", description: "Commencez à investir" },
+        wallet: {
+          title: "Connecter le wallet",
+          description: "Sécurisez votre compte",
+        },
+        strategy: {
+          title: "Choisir la stratégie",
+          description: "Définissez vos préférences",
+        },
+        deposit: {
+          title: "Effectuer un dépôt",
+          description: "Commencez à investir",
+        },
       },
     },
     onboardingSteps: {
       walletConnect: {
         title: "Connecter votre wallet",
-        description: "Choisissez un wallet pour sécuriser votre compte NeuroWealth. Votre wallet sera utilisé pour signer les transactions et gérer vos actifs.",
+        description:
+          "Choisissez un wallet pour sécuriser votre compte NeuroWealth. Votre wallet sera utilisé pour signer les transactions et gérer vos actifs.",
         recommended: "Recommandé",
         securityNoticeTitle: "Avertissement de sécurité",
-        securityNoticeBody: "Ne partagez jamais vos clés privées ou votre phrase secrète avec qui que ce soit. NeuroWealth ne vous demandera jamais vos identifiants de wallet.",
+        securityNoticeBody:
+          "Ne partagez jamais vos clés privées ou votre phrase secrète avec qui que ce soit. NeuroWealth ne vous demandera jamais vos identifiants de wallet.",
         connectButton: "Connecter le wallet",
         connectingButton: "Connexion en cours...",
         skipButton: "Passer pour l'instant",
@@ -3959,14 +4227,16 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       },
       firstDeposit: {
         title: "Effectuer votre premier dépôt",
-        description: "Lancez votre parcours d'investissement en déposant des fonds sur votre compte NeuroWealth.",
+        description:
+          "Lancez votre parcours d'investissement en déposant des fonds sur votre compte NeuroWealth.",
         selectAssetHeading: "Sélectionner un actif",
         balancePrefix: "Solde :",
         depositAmountHeading: "Montant du dépôt",
         customAmountPlaceholder: "Saisir un montant personnalisé",
         totalToDeposit: "Total à déposer :",
         feeInfoTitle: "Informations sur les frais",
-        feeInfoBody: "Frais réseau : 0,00001 XLM par opération. Aucun frais de dépôt NeuroWealth. Votre dépôt devrait arriver dans les 5 à 10 secondes.",
+        feeInfoBody:
+          "Frais réseau : 0,00001 XLM par opération. Aucun frais de dépôt NeuroWealth. Votre dépôt devrait arriver dans les 5 à 10 secondes.",
         depositButton: "Déposer des fonds",
         depositingButton: "Dépôt en cours...",
         skipButton: "Passer pour l'instant",
@@ -3980,16 +4250,20 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       },
       strategyOverview: {
         title: "Choisissez votre stratégie d'investissement",
-        description: "Sélectionnez une stratégie qui correspond à votre tolérance au risque et à vos objectifs financiers. Vous pouvez modifier cela à tout moment.",
+        description:
+          "Sélectionnez une stratégie qui correspond à votre tolérance au risque et à vos objectifs financiers. Vous pouvez modifier cela à tout moment.",
         recommended: "Recommandé",
         riskSuffix: "Risque",
         expectedPrefix: "Attendu :",
         infoTitle: "Informations sur la stratégie",
-        infoDescription: "La stratégie choisie déterminera la répartition de vos fonds entre différents actifs. Vous pouvez ajuster ou changer de stratégie à tout moment depuis votre tableau de bord.",
+        infoDescription:
+          "La stratégie choisie déterminera la répartition de vos fonds entre différents actifs. Vous pouvez ajuster ou changer de stratégie à tout moment depuis votre tableau de bord.",
         continueButton: "Continuer avec la stratégie",
         savingButton: "Enregistrement...",
-        saveErrorTitle: "Impossible d'enregistrer votre préférence de stratégie.",
-        saveErrorDescription: "Votre navigateur a bloqué le stockage local. Vous pouvez réessayer ou passer à l'étape suivante — votre sélection est conservée pour cette session.",
+        saveErrorTitle:
+          "Impossible d'enregistrer votre préférence de stratégie.",
+        saveErrorDescription:
+          "Votre navigateur a bloqué le stockage local. Vous pouvez réessayer ou passer à l'étape suivante — votre sélection est conservée pour cette session.",
         saveErrorRetry: "Réessayer",
         saveErrorContinue: "Continuer quand même",
         skipButton: "Décider plus tard",
@@ -4001,21 +4275,33 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             description: "Risque plus faible, rendements réguliers",
             risk: "Faible",
             expectedReturn: "5-8 % par an",
-            features: ["Actifs stables", "Faible volatilité", "Préservation du capital"],
+            features: [
+              "Actifs stables",
+              "Faible volatilité",
+              "Préservation du capital",
+            ],
           },
           balanced: {
             name: "Équilibrée",
             description: "Risque modéré avec potentiel de croissance",
             risk: "Moyen",
             expectedReturn: "8-15 % par an",
-            features: ["Portefeuille diversifié", "Rééquilibrage régulier", "Croissance et revenu"],
+            features: [
+              "Portefeuille diversifié",
+              "Rééquilibrage régulier",
+              "Croissance et revenu",
+            ],
           },
           aggressive: {
             name: "Agressive",
             description: "Risque plus élevé pour des rendements maximaux",
             risk: "Élevé",
             expectedReturn: "15-25 % par an",
-            features: ["Actifs à forte croissance", "Gestion active", "Potentiel maximal"],
+            features: [
+              "Actifs à forte croissance",
+              "Gestion active",
+              "Potentiel maximal",
+            ],
           },
         },
       },
@@ -4044,16 +4330,20 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       clearAriaLabel: "Effacer la recherche",
       searching: "Recherche en cours...",
       errorTitle: "Recherche indisponible",
-      errorMessage: "La recherche est temporairement indisponible. Veuillez réessayer.",
+      errorMessage:
+        "La recherche est temporairement indisponible. Veuillez réessayer.",
       errorRetry: "Réessayer",
       errorOr: "Ou essayez une autre requête.",
       noMatchesTitle: "Aucun résultat",
-      noMatchesHint: "Essayez un autre nom de page, un verbe d'action ou un identifiant d'enregistrement.",
+      noMatchesHint:
+        "Essayez un autre nom de page, un verbe d'action ou un identifiant d'enregistrement.",
       liveRegion: {
         errorPrefix: "Erreur de recherche :",
         noResults: "Aucun résultat trouvé pour",
-        resultsAvailable: "résultats disponibles. Utilisez les flèches pour naviguer.",
-        resultsAvailableSingular: "résultat disponible. Utilisez les flèches pour naviguer.",
+        resultsAvailable:
+          "résultats disponibles. Utilisez les flèches pour naviguer.",
+        resultsAvailableSingular:
+          "résultat disponible. Utilisez les flèches pour naviguer.",
       },
       groups: {
         Pages: "Pages",
@@ -4070,7 +4360,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
     },
     cookieBanner: {
       ariaLabel: "Consentement aux cookies",
-      message: "Nous utilisons des cookies pour personnaliser votre expérience.",
+      message:
+        "Nous utilisons des cookies pour personnaliser votre expérience.",
       privacyPolicy: "Politique de confidentialité",
       options: "Options",
       reject: "Refuser",
@@ -4118,13 +4409,15 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         restoringTitle: "Vérification de la connexion du portefeuille...",
         restoringSubtitle: "Restauration de votre session précédente",
         connectedTitle: "Connecté",
-        connectedBody: "Votre portefeuille est connecté et prêt pour les transactions.",
+        connectedBody:
+          "Votre portefeuille est connecté et prêt pour les transactions.",
         disconnectedTitle: "Portefeuille non connecté",
         disconnectedBody:
           "Connectez votre portefeuille Stellar pour accéder aux stratégies d'investissement et gérer votre portefeuille.",
         benefitsTitle: "Avantages :",
         benefits: {
-          insights: "Consultez des analyses de portefeuille propulsées par l'IA",
+          insights:
+            "Consultez des analyses de portefeuille propulsées par l'IA",
           strategies: "Exécutez des stratégies d'investissement automatisées",
           tracking: "Suivez vos transactions et vos soldes",
         },
@@ -4145,7 +4438,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         disconnectFailedFallback: "Impossible de déconnecter le portefeuille",
         modalMessage:
           "🧠 Connectez votre portefeuille Stellar pour accéder aux stratégies d'investissement et aux outils de gestion de portefeuille de NeuroWealth propulsés par l'IA.",
-        unavailable: "Connecting a wallet is not available on this page. Open the dashboard to connect.",
+        unavailable:
+          "Connecting a wallet is not available on this page. Open the dashboard to connect.",
       },
     },
   },
