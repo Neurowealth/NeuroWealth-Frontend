@@ -6,7 +6,7 @@
 
 | Tool | Version |
 |------|---------|
-| Node.js | **≥ 20** (matches `engines` in `package.json`) |
+| Node.js | **≥ 22** (matches `engines` in `package.json`) |
 | Yarn | **1.22.x** — use Corepack (`corepack enable`) or install directly |
 
 Do not commit `package-lock.json` or `npm-shrinkwrap.json`. `yarn.lock` is the canonical lockfile.
