@@ -3004,7 +3004,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
           desc: "Tous les smart contracts passent des audits de sécurité tiers avant déploiement mainnet.",
         },
         {
-          title: "Open Source",
+          title: "Code ouvert",
           stat: "100 %",
           statLabel: "code transparent",
           desc: "Chaque ligne de code est ouverte et vérifiable par la communauté — sans boîte noire.",
@@ -3025,10 +3025,10 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       connectWallet: "Connecter le wallet",
       openDashboard: "Ouvrir le tableau de bord",
       trust: [
-        "✔ Non-custodial",
+        "✔ Sans garde",
         "✔ Contrats audités",
         "✔ Aucun blocage",
-        "✔ Open source",
+        "✔ Code ouvert",
       ],
     },
     footer: {
@@ -3993,9 +3993,12 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         otherOptions: "Autres options d'assistance",
         liveChat:
           "Chat en direct : disponible 24 h/24, 7 j/7 pour les urgences.",
+        liveChatCta: "Démarrer un chat",
         emailSupport: "Assistance par e-mail : support@neurowealth.com",
+        emailSubject: "Demande d'assistance",
         forum:
           "Forum communautaire : obtenez de l'aide auprès d'autres utilisateurs.",
+        forumCta: "Visiter le forum communautaire",
       },
       guidance: {
         title: "Guide de dépannage des transactions",
@@ -4439,7 +4442,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         modalMessage:
           "🧠 Connectez votre portefeuille Stellar pour accéder aux stratégies d'investissement et aux outils de gestion de portefeuille de NeuroWealth propulsés par l'IA.",
         unavailable:
-          "Connecting a wallet is not available on this page. Open the dashboard to connect.",
+          "La connexion d'un portefeuille n'est pas disponible sur cette page. Ouvrez le tableau de bord pour vous connecter.",
       },
     },
   },
