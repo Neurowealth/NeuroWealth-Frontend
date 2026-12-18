@@ -6,18 +6,15 @@ import { useI18n } from "@/contexts/I18nContext";
 import {
   Button,
   Card,
-  FieldError,
   FormErrorSummary,
   FormField,
   SectionError,
 } from "@/components/ui";
 import {
   getErrorList,
-  joinDescribedBy,
   lengthRange,
   maxLength,
   minLength,
-  mockAsyncCheck,
   required,
   emailFormat,
   type ValidationErrors,
@@ -55,6 +52,16 @@ interface AsyncValidationState {
 const MAX_MESSAGE_LENGTH = 1000;
 const MAX_SUBJECT_LENGTH = 100;
 
+// Module scope, next to MAX_MESSAGE_LENGTH / MAX_SUBJECT_LENGTH.
+// Same address already used in the recovery UI in src/lib/transactions.ts.
+const SUPPORT_EMAIL = "support@neurowealth.com";
+// Channels that may not exist in every environment. Unset = option is hidden.
+const LIVE_CHAT_URL = process.env.NEXT_PUBLIC_LIVE_CHAT_URL;
+const COMMUNITY_FORUM_URL = process.env.NEXT_PUBLIC_COMMUNITY_FORUM_URL;
+
+const supportLinkClass =
+  "font-medium text-sky-400 underline-offset-2 transition hover:text-sky-300 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400";
+
 const categories = [
   "technicalIssue",
   "transactionProblem",
@@ -89,7 +96,9 @@ export default function SupportForm() {
   // synchronously (setErrors updater hasn't flushed by the time we check).
   const transactionIdErrorRef = useRef<string | undefined>(undefined);
   const isMountedRef = useRef(true);
-  const validationIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const validationIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
+    null,
+  );
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -149,8 +158,7 @@ export default function SupportForm() {
     const error = await debouncedAsyncCheckRef.current({
       value,
       shouldFail: (v) => v.toLowerCase().includes("404"),
-      message:
-        t.transactionLookupFailed,
+      message: t.transactionLookupFailed,
       asyncDelay: 500,
     });
 
@@ -235,9 +243,7 @@ export default function SupportForm() {
   };
 
   const contactSectionError =
-    errors.name || errors.email
-      ? t.contactSectionError
-      : undefined;
+    errors.name || errors.email ? t.contactSectionError : undefined;
   const requestSectionError =
     errors.subject || errors.category || errors.message || errors.transactionId
       ? t.requestSectionError
@@ -269,12 +275,8 @@ export default function SupportForm() {
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15">
             <CheckCircle2 className="h-8 w-8 text-emerald-400" />
           </div>
-          <h2 className="text-2xl font-bold text-white">
-            {t.successTitle}
-          </h2>
-          <p className="text-slate-300">
-            {t.successBody}
-          </p>
+          <h2 className="text-2xl font-bold text-white">{t.successTitle}</h2>
+          <p className="text-slate-300">{t.successBody}</p>
         </div>
         <div className="rounded-xl border border-slate-700/50 bg-slate-950/35 p-4 text-center">
           <p className="text-sm text-slate-400">{t.referenceId}</p>
@@ -297,9 +299,7 @@ export default function SupportForm() {
       <Card className="space-y-6 border-slate-700/50 bg-dark-800/80">
         <div className="space-y-2">
           <h2 className="text-2xl font-bold text-white">{t.title}</h2>
-          <p className="text-sm text-slate-400">
-            {t.subtitle}
-          </p>
+          <p className="text-sm text-slate-400">{t.subtitle}</p>
         </div>
 
         <FormErrorSummary
@@ -311,13 +311,19 @@ export default function SupportForm() {
         <form onSubmit={handleSubmit} className="space-y-5" noValidate>
           <SectionError title={t.contactDetails} message={contactSectionError}>
             <div className="grid gap-5 md:grid-cols-2">
-              <FormField id="support-name" label={t.nameLabel} error={errors.name}>
+              <FormField
+                id="support-name"
+                label={t.nameLabel}
+                error={errors.name}
+              >
                 {(controlProps) => (
                   <input
                     {...controlProps}
                     type="text"
                     value={formData.name}
-                    onChange={(event) => updateField("name", event.target.value)}
+                    onChange={(event) =>
+                      updateField("name", event.target.value)
+                    }
                     className={`w-full rounded-xl border bg-slate-950/40 px-4 py-3 text-sm text-slate-100 outline-none transition ${
                       errors.name
                         ? "border-red-500/60 focus:border-red-500 focus:ring-2 focus:ring-red-500/15"
@@ -328,13 +334,19 @@ export default function SupportForm() {
                 )}
               </FormField>
 
-              <FormField id="support-email" label={t.emailLabel} error={errors.email}>
+              <FormField
+                id="support-email"
+                label={t.emailLabel}
+                error={errors.email}
+              >
                 {(controlProps) => (
                   <input
                     {...controlProps}
                     type="email"
                     value={formData.email}
-                    onChange={(event) => updateField("email", event.target.value)}
+                    onChange={(event) =>
+                      updateField("email", event.target.value)
+                    }
                     className={`w-full rounded-xl border bg-slate-950/40 px-4 py-3 text-sm text-slate-100 outline-none transition ${
                       errors.email
                         ? "border-red-500/60 focus:border-red-500 focus:ring-2 focus:ring-red-500/15"
@@ -349,7 +361,11 @@ export default function SupportForm() {
 
           <SectionError title={t.requestDetails} message={requestSectionError}>
             <div className="space-y-5">
-              <FormField id="support-category" label={t.categoryLabel} error={errors.category}>
+              <FormField
+                id="support-category"
+                label={t.categoryLabel}
+                error={errors.category}
+              >
                 {(controlProps) => (
                   <select
                     {...controlProps}
@@ -415,7 +431,8 @@ export default function SupportForm() {
                 hint={
                   <>
                     {t.transactionIdHintBefore}{" "}
-                    <span className="font-mono">404</span> {t.transactionIdHintAfter}
+                    <span className="font-mono">404</span>{" "}
+                    {t.transactionIdHintAfter}
                   </>
                 }
               >
@@ -453,9 +470,7 @@ export default function SupportForm() {
                 error={errors.message}
                 hint={
                   <span className="flex items-center justify-between w-full">
-                    <span>
-                      {t.messageHint}
-                    </span>
+                    <span>{t.messageHint}</span>
                     <span>
                       {formData.message.length}/{MAX_MESSAGE_LENGTH}
                     </span>
@@ -491,9 +506,7 @@ export default function SupportForm() {
             }
             aria-busy={submissionState.status === "submitting"}
           >
-            {submissionState.status === "submitting"
-              ? t.submitting
-              : t.submit}
+            {submissionState.status === "submitting" ? t.submitting : t.submit}
           </Button>
         </form>
       </Card>
@@ -502,11 +515,43 @@ export default function SupportForm() {
         <h3 className="mb-3 text-lg font-semibold text-white">
           {t.otherOptions}
         </h3>
-        <div className="space-y-3 text-sm text-slate-300">
-          <p>{t.liveChat}</p>
-          <p>{t.emailSupport}</p>
-          <p>{t.forum}</p>
-        </div>
+        <ul className="space-y-3 text-sm text-slate-300">
+          {LIVE_CHAT_URL && (
+            <li>
+              <p>{t.liveChat}</p>
+              <a
+                href={LIVE_CHAT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={supportLinkClass}
+              >
+                {t.liveChatCta}
+              </a>
+            </li>
+          )}
+          <li>
+            <p>{t.emailSupport}</p>
+            <a
+              href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t.emailSubject)}`}
+              className={supportLinkClass}
+            >
+              {SUPPORT_EMAIL}
+            </a>
+          </li>
+          {COMMUNITY_FORUM_URL && (
+            <li>
+              <p>{t.forum}</p>
+              <a
+                href={COMMUNITY_FORUM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={supportLinkClass}
+              >
+                {t.forumCta}
+              </a>
+            </li>
+          )}
+        </ul>
       </Card>
     </div>
   );
