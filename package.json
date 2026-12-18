@@ -61,7 +61,7 @@
     "eslint-config-next": "14.2.35",
     "husky": "^9",
     "jsdom": "^29.1.1",
-    "lint-staged": "^15",
+    "lint-staged": "^17",
     "postcss": "^8.5.8",
     "tailwindcss": "^4.2.2",
     "tsx": "^4.20.6",
