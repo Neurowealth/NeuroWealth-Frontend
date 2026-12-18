@@ -660,10 +660,10 @@
     js-sha256 "0.9.0"
     rxjs "7.8.1"
 
-"@next/bundle-analyzer@^14.2.3":
-  version "14.2.35"
-  resolved "https://registry.yarnpkg.com/@next/bundle-analyzer/-/bundle-analyzer-14.2.35.tgz#83379ce18a60bd1a8e9b518014365d7d431ef886"
-  integrity sha512-br772Uozk44eJq3a0Z+sTyNII+29d7ue1a0s4xd+9MlUQl3HhKo/wLqxZPFngMbwr6YnAWh/uKoVEpEOV35Fzw==
+"@next/bundle-analyzer@^16.5.1":
+  version "16.5.1"
+  resolved "https://registry.yarnpkg.com/@next/bundle-analyzer/-/bundle-analyzer-16.5.1.tgz#a07640a941b3d78024d62b4d92817fb20a5a8c40"
+  integrity sha512-fHtq2hGhZwSmftLVjdOSLsSNoAJoeQQf8D4B487pHhBM9XFB1fLhJjVn5QCYeieypPxfAC6+m0ykKTmW3QXiWA==
   dependencies:
     webpack-bundle-analyzer "4.10.1"
 
