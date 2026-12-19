@@ -648,6 +648,7 @@ export interface AppMessages {
       fromDate: string;
       toDate: string;
       to: string;
+      invalidDateRange: string;
       clearFilters: string;
       description: string;
       date: string;
@@ -1996,6 +1997,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         fromDate: "From date",
         toDate: "To date",
         to: "to",
+        invalidDateRange: "From date must be on or before To date.",
         clearFilters: "Clear filters",
         description: "Description",
         date: "Date",
@@ -3627,6 +3629,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         fromDate: "Date de début",
         toDate: "Date de fin",
         to: "au",
+        invalidDateRange: "La date de début doit être antérieure ou égale à la date de fin.",
         clearFilters: "Effacer les filtres",
         description: "Description",
         date: "Date",

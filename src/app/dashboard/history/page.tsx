@@ -2,7 +2,7 @@
 
 import { TransactionHistory } from "@/components/transactions/TransactionHistory";
 import { useState, useEffect, useRef } from "react";
-import { Clock } from "lucide-react";
+import { Clock, AlertTriangle } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -41,8 +41,6 @@ export default function HistoryPage() {
         setError(new Error("Request timed out. Please try again."));
       }, 5000);
       return () => clearTimeout(timer);
-    } else if (scenario === "partial-failure") {
-      setError(new Error("Some transaction data could not be loaded. Showing partial results."));
     } else {
       setLoading(false);
       setError(null);
@@ -72,15 +70,28 @@ export default function HistoryPage() {
               heading="No transaction history"
               body="Once you make your first deposit or withdrawal, your transaction history will appear here."
               ctaLabel="Make a deposit"
-              ctaHref="/dashboard"
+              ctaHref="/dashboard/transactions?kind=deposit"
             />
           </div>
         ) : (
-          /*
-            The full deposits / withdrawals / rebalancing timeline with filters,
-            pagination, status tags, and tx-hash explorer links (Issue 472).
-          */
-          <TransactionHistory embedded />
+          <div className="space-y-4">
+            {scenario === "partial-failure" && (
+              <div
+                role="alert"
+                className="rounded-xl border border-amber-500/30 bg-amber-500/8 px-4 py-3 flex items-start gap-3"
+              >
+                <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+                <p className="text-sm text-amber-300">
+                  Some transaction data could not be loaded. Showing partial results.
+                </p>
+              </div>
+            )}
+            {/*
+              The full deposits / withdrawals / rebalancing timeline with filters,
+              pagination, status tags, and tx-hash explorer links (Issue 472).
+            */}
+            <TransactionHistory embedded />
+          </div>
         )}
       </DataBoundary>
     </div>
