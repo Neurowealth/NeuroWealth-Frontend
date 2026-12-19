@@ -5,6 +5,7 @@
 }
 
 .settingsHeader {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -216,6 +217,7 @@
 }
 
 .settingsActionBar {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -239,6 +241,7 @@
 }
 
 .settingsActions {
+  flex-wrap: wrap;
   display: flex;
   gap: 10px;
   margin-left: auto;
@@ -309,5 +312,13 @@
   .settingsActions {
     flex-direction: column;
     margin-left: 0;
+  }
+}
+
+/* #1543: with little vertical room (200% zoom or a short landscape window) a
+   sticky action bar covers the fields behind it, so let it scroll with the page. */
+@media (max-height: 500px) {
+  .settingsActionBar {
+    position: static;
   }
 }
