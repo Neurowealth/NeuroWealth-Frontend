@@ -2,7 +2,7 @@
 // Fixes issue 443: Implement frontend performance optimization pass
 const nextConfig = {
   output: "standalone",
-  eslint: {
+  eslint: { 
     // Lint errors must be resolved before a production build succeeds.
     ignoreDuringBuilds: false,
   },
