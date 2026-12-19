@@ -1,5 +1,6 @@
 "use client";
 
+import { MAIN_CONTENT_LANDMARK_ID } from "@/lib/app-landmarks";
 import { useState, useEffect, useCallback } from "react";
 import { Navbar } from "@/components/Navbar";
 
@@ -240,7 +241,7 @@ export default function ProfilePage() {
     return (
       <>
         <Navbar />
-        <div className="profile-page">
+        <div className="profile-page" id={MAIN_CONTENT_LANDMARK_ID} tabIndex={-1}>
           <ProfileFormSkeleton />
         </div>
       </>
@@ -273,7 +274,7 @@ export default function ProfilePage() {
   return (
     <>
       <Navbar />
-      <div className="profile-page">
+      <div className="profile-page" id={MAIN_CONTENT_LANDMARK_ID} tabIndex={-1}>
         {/* ── Page Header ── */}
         <div className="profile-page-header">
           <div className="profile-avatar" aria-hidden="true">
