@@ -7,14 +7,14 @@
  *   3. network-mismatch status
  *
  * Pattern matches the provider consumers' tests (node:test + jsdom + createRoot).
- * Horizon is pointed at an unroutable local port so account calls fail fast
- * instead of hitting the network; the provider already treats that as "no balances".
+ * Stub Horizon account queries so provider transitions are deterministic.
  */
 
 import "@/test-utils/jsdom-setup";
 
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { mock } from "node:test";
+import { Horizon } from "@stellar/stellar-sdk";
 import React, { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
@@ -93,9 +93,20 @@ function mockKit(opts?: { address?: string; onSelected?: () => void }) {
   return instance;
 }
 
+const originalAccounts = Horizon.Server.prototype.accounts;
 const originalPassphrase = freighterAPI.getFreighterNetworkPassphrase;
 
+test.beforeEach(() => {
+  freighterAPI.getFreighterNetworkPassphrase = async () => NETWORK;
+  mock.method(Horizon.Server.prototype, "accounts", function (this: Horizon.Server) {
+    const builder = originalAccounts.call(this);
+    mock.method(builder, "call", async () => ({ balances: [] }));
+    return builder;
+  });
+});
+
 test.afterEach(async () => {
+  mock.restoreAll();
   freighterAPI.getFreighterNetworkPassphrase = originalPassphrase;
   clearPersistedWalletState();
   resetKitInstance();
