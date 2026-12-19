@@ -1,5 +1,6 @@
 "use client";
 
+import { nextTabIndex } from "@/lib/tab-keys";
 import { useState, useCallback, useEffect } from "react";
 import {
   AlertTriangle,
@@ -365,14 +366,23 @@ export default function NotificationsPage() {
     <div className="space-y-6 px-6 py-8">
       {/* Tab switcher */}
       <div className="flex items-center gap-1 rounded-xl border border-slate-700/50 bg-slate-950/35 p-1 w-fit" role="tablist" aria-label="Notifications sections">
-        {([["inbox", "Inbox"], ["demo", "System Demo"]] as const).map(([id, label]) => (
+        {([["inbox", "Inbox"], ["demo", "System Demo"]] as const).map(([id, label], index, tabs) => (
           <button
             key={id}
             role="tab"
             aria-selected={activeTab === id}
             aria-controls={`tabpanel-${id}`}
             id={`tab-${id}`}
+            tabIndex={activeTab === id ? 0 : -1}
             onClick={() => setActiveTab(id)}
+            onKeyDown={(event) => {
+              const next = nextTabIndex(event.key, index, tabs.length);
+              if (next === null) return;
+              event.preventDefault();
+              const nextId = tabs[next][0];
+              setActiveTab(nextId);
+              document.getElementById(`tab-${nextId}`)?.focus();
+            }}
             className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-sky-400/70 ${
               activeTab === id
                 ? "bg-slate-800 text-slate-100 shadow-sm"
