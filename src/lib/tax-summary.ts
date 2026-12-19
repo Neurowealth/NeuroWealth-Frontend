@@ -1,4 +1,5 @@
 import type { TransactionHistoryItem } from "@/lib/transaction-history";
+import { toCsv } from "@/lib/csv";
 
 export interface TaxSummary {
   year: number;
@@ -25,13 +26,6 @@ export function buildTaxSummary(items: TransactionHistoryItem[], year: number): 
   return { year, rows, totalDeposits: deposits, totalWithdrawals: withdrawals };
 }
 
-/** Quote for CSV and neutralise spreadsheet formulas. */
-function cell(value: string | number): string {
-  const text = String(value);
-  const safe = typeof value === "string" && /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
-  return `"${safe.replace(/"/g, '""')}"`;
-}
-
 export function taxSummaryToCsv(summary: TaxSummary): string {
   const lines: (string | number)[][] = [
     ["Date (UTC)", "Type", "Description", "Amount", "Cumulative deposits", "Cumulative withdrawals", "Transaction hash"],
@@ -51,5 +45,5 @@ export function taxSummaryToCsv(summary: TaxSummary): string {
     ["Realized yield", "Not available from transaction history"],
     ["Note", "Summary for your accountant. Not a tax form."],
   ];
-  return lines.map((line) => line.map(cell).join(",")).join("\r\n");
+  return toCsv(lines);
 }

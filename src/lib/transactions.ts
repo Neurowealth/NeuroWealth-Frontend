@@ -643,6 +643,23 @@ export function buildTransactionReceipt(
   };
 }
 
+/** Plain-text summary of a receipt, suitable for download or sharing. */
+export function receiptToText(receipt: TransactionReceipt): string {
+  const lines = [
+    receipt.status === "success" ? "Transaction receipt" : "Transaction failed",
+    `Reference: ${receipt.reference}`,
+    `Amount: ${receipt.quote.amount.toFixed(2)}`,
+    `Fee: ${receipt.quote.fee.toFixed(2)}`,
+    `Net amount: ${receipt.quote.netAmount.toFixed(2)}`,
+    `Status: ${receipt.status}`,
+    `Settled at: ${receipt.settledAt}`,
+  ];
+  if (receipt.failureReason) {
+    lines.push(`Reason: ${receipt.failureReason}`);
+  }
+  return lines.join("\n");
+}
+
 export function buildPreviewSnapshot(
   kind: TransactionKind,
   preview: TransactionPreviewState,
