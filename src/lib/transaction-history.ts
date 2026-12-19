@@ -1,3 +1,5 @@
+import { toCsv } from "@/lib/csv";
+
 export type HistoryKind = "deposit" | "withdrawal" | "rebalance";
 export type HistoryStatus = "success" | "pending" | "failed";
 
@@ -106,6 +108,21 @@ function generateHistoryItems(count: number): TransactionHistoryItem[] {
 }
 
 export const MOCK_HISTORY_ITEMS: TransactionHistoryItem[] = generateHistoryItems(150);
+
+/** CSV export of transaction history rows: date, kind, amount, status, reference. */
+export function transactionHistoryItemsToCsv(items: TransactionHistoryItem[]): string {
+  const lines: (string | number)[][] = [
+    ["Date (UTC)", "Type", "Amount", "Status", "Reference"],
+    ...items.map((item) => [
+      item.occurredAt,
+      item.kind,
+      item.amount === null ? "" : item.amount,
+      item.status,
+      item.txHash ?? "",
+    ]),
+  ];
+  return toCsv(lines);
+}
 
 export function parseHistoryKind(value: string | null): HistoryKind | "all" {
   if (value === "deposit" || value === "withdrawal" || value === "rebalance") {
