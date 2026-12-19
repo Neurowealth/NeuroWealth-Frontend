@@ -18,6 +18,7 @@ import {
 } from "@/lib/transaction-history";
 import { apiRequest } from "@/lib/api-client";
 import { formatCurrency, formatTimestamp } from "@/lib/formatters";
+import { getStellarExpertTxUrl } from "@/lib/stellar-network";
 import { useI18n } from "@/contexts/I18nContext";
 import { EmptyState } from "@/components/ui/EmptyState";
 
@@ -114,9 +115,6 @@ function statusChips(t: HistoryMessages): { label: string; value: HistoryStatus 
   ];
 }
 
-// Stellar Testnet explorer base URL
-const EXPLORER_BASE = "https://stellar.expert/explorer/testnet/tx";
-
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 /** Spec: success #10B981 · pending #F59E0B · failed #EF4444 */
@@ -208,7 +206,7 @@ function TxHashLink({ txHash }: TxHashLinkProps) {
   }
   return (
     <a
-      href={`${EXPLORER_BASE}/${txHash}`}
+      href={getStellarExpertTxUrl(txHash)}
       target="_blank"
       rel="noopener noreferrer"
       className="inline-flex items-center gap-1 font-mono text-xs text-slate-500 dark:text-slate-500 hover:text-sky-600 dark:hover:text-sky-400 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 rounded"

@@ -5,6 +5,7 @@ import {
   getConfiguredStellarNetwork,
   getConfiguredNetworkPassphrase,
   formatConfiguredNetworkLabel,
+  getStellarExpertTxUrl,
   networkPassphrasesMatch,
 } from "./stellar-network";
 
@@ -44,6 +45,34 @@ test("getConfiguredStellarNetwork resolves unknown or testnet to testnet", () =>
 
   process.env.NEXT_PUBLIC_STELLAR_NETWORK = "futurenet";
   assert.equal(getConfiguredStellarNetwork(), "testnet");
+});
+
+test("getStellarExpertTxUrl uses the configured Stellar network", () => {
+  const hash = "abc123def456";
+
+  delete process.env.NEXT_PUBLIC_STELLAR_NETWORK;
+  assert.equal(
+    getStellarExpertTxUrl(hash),
+    `https://stellar.expert/explorer/testnet/tx/${hash}`,
+  );
+
+  process.env.NEXT_PUBLIC_STELLAR_NETWORK = "testnet";
+  assert.equal(
+    getStellarExpertTxUrl(hash),
+    `https://stellar.expert/explorer/testnet/tx/${hash}`,
+  );
+
+  process.env.NEXT_PUBLIC_STELLAR_NETWORK = "mainnet";
+  assert.equal(
+    getStellarExpertTxUrl(hash),
+    `https://stellar.expert/explorer/public/tx/${hash}`,
+  );
+
+  process.env.NEXT_PUBLIC_STELLAR_NETWORK = "public";
+  assert.equal(
+    getStellarExpertTxUrl(hash),
+    `https://stellar.expert/explorer/public/tx/${hash}`,
+  );
 });
 
 test("networkPassphrasesMatch validates matching passphrases", () => {
