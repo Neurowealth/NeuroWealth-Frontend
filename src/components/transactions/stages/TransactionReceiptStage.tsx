@@ -7,8 +7,19 @@
 
 import { useI18n } from "@/contexts/I18nContext";
 import { formatCurrency, formatTimestamp } from "@/lib/formatters";
-import { TransactionKind, TransactionReceipt } from "@/lib/transactions";
+import { TransactionKind, TransactionReceipt, receiptToText } from "@/lib/transactions";
 import styles from "../transaction-flow.module.css";
+
+function saveReceipt(receipt: TransactionReceipt) {
+  const url = URL.createObjectURL(
+    new Blob([receiptToText(receipt)], { type: "text/plain" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `receipt-${receipt.reference}.txt`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
 
 interface TransactionReceiptStageProps {
   kind: TransactionKind;
@@ -103,6 +114,13 @@ export function TransactionReceiptStage({
             : t.receipt.retryUpdated}
         </div>
         <div className={styles.actionButtons}>
+          <button
+            className={`${styles.button} ${styles.buttonSecondary}`}
+            onClick={() => saveReceipt(receipt)}
+            type="button"
+          >
+            {t.receipt.saveReceipt}
+          </button>
           <button
             className={`${styles.button} ${styles.buttonSecondary}`}
             onClick={onNewTransaction}
