@@ -7,22 +7,34 @@ export interface TaxSummary {
   totalWithdrawals: number;
 }
 
-const round = (value: number) => Math.round(value * 100) / 100;
+// Stellar assets support up to 7 decimal places (stroops).
+const ASSET_SCALE = 1e7;
+const toAssetUnits = (value: number) => Math.round(value * ASSET_SCALE);
+const fromAssetUnits = (units: number) => units / ASSET_SCALE;
 
 /** Completed transactions of one UTC calendar year, oldest first, with running totals. */
 export function buildTaxSummary(items: TransactionHistoryItem[], year: number): TaxSummary {
-  let deposits = 0;
-  let withdrawals = 0;
+  let depositsUnits = 0;
+  let withdrawalsUnits = 0;
   const rows = items
     .filter((item) => item.status === "success" && new Date(item.occurredAt).getUTCFullYear() === year)
     .sort((a, b) => Date.parse(a.occurredAt) - Date.parse(b.occurredAt))
     .map((item) => {
-      const amount = Math.abs(item.amount ?? 0);
-      if (item.kind === "deposit") deposits = round(deposits + amount);
-      if (item.kind === "withdrawal") withdrawals = round(withdrawals + amount);
-      return { ...item, runningDeposits: deposits, runningWithdrawals: withdrawals };
+      const amountUnits = toAssetUnits(Math.abs(item.amount ?? 0));
+      if (item.kind === "deposit") depositsUnits += amountUnits;
+      if (item.kind === "withdrawal") withdrawalsUnits += amountUnits;
+      return {
+        ...item,
+        runningDeposits: fromAssetUnits(depositsUnits),
+        runningWithdrawals: fromAssetUnits(withdrawalsUnits),
+      };
     });
-  return { year, rows, totalDeposits: deposits, totalWithdrawals: withdrawals };
+  return {
+    year,
+    rows,
+    totalDeposits: fromAssetUnits(depositsUnits),
+    totalWithdrawals: fromAssetUnits(withdrawalsUnits),
+  };
 }
 
 /** Quote for CSV and neutralise spreadsheet formulas. */

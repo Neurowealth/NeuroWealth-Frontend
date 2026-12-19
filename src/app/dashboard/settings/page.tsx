@@ -30,20 +30,23 @@ function SettingsRow({
 }
 
 function SettingsSection({
+  id,
   title,
   icon: Icon,
   children,
 }: {
+  id: string;
   title: string;
   icon: React.ElementType;
   children: React.ReactNode;
 }) {
+  const headingId = `section-${id}`;
   return (
-    <section className="card" aria-labelledby={`section-${title}`}>
+    <section className="card" aria-labelledby={headingId}>
       <div className="flex items-center gap-2 mb-1">
         <Icon className="w-4 h-4 text-text-secondary" aria-hidden="true" />
         <h2
-          id={`section-${title}`}
+          id={headingId}
           className="text-sm font-semibold text-text-primary"
         >
           {title}
@@ -83,7 +86,7 @@ function SettingsContent() {
         <p className="mt-1 text-sm text-text-secondary">{t.subtitle}</p>
       </div>
 
-      <SettingsSection title={t.appearance.title} icon={Palette}>
+      <SettingsSection id="appearance" title={t.appearance.title} icon={Palette}>
         <SettingsRow
           label={t.appearance.themeTitle}
           description={t.appearance.themeDesc}
@@ -91,7 +94,7 @@ function SettingsContent() {
         />
       </SettingsSection>
 
-      <SettingsSection title={t.profile.title} icon={UserRound}>
+      <SettingsSection id="profile" title={t.profile.title} icon={UserRound}>
         <SettingsRow
           label={t.profile.displayTitle}
           description={t.profile.displayDesc}
@@ -104,7 +107,7 @@ function SettingsContent() {
         />
       </SettingsSection>
 
-      <SettingsSection title={t.wallet.title} icon={Wallet}>
+      <SettingsSection id="wallet" title={t.wallet.title} icon={Wallet}>
         <SettingsRow
           label={t.wallet.connectedTitle}
           description={t.wallet.connectedDesc}
@@ -117,7 +120,7 @@ function SettingsContent() {
         />
       </SettingsSection>
 
-      <SettingsSection title={t.notifications.title} icon={Bell}>
+      <SettingsSection id="notifications" title={t.notifications.title} icon={Bell}>
         <SettingsRow
           label={t.notifications.emailTitle}
           description={t.notifications.emailDesc}
@@ -130,7 +133,7 @@ function SettingsContent() {
         />
       </SettingsSection>
 
-      <SettingsSection title={t.security.title} icon={Shield}>
+      <SettingsSection id="security" title={t.security.title} icon={Shield}>
         <SettingsRow
           label={t.security.twoFactorTitle}
           description={t.security.twoFactorDesc}
@@ -143,7 +146,7 @@ function SettingsContent() {
         />
       </SettingsSection>
 
-      <SettingsSection title={t.region.title} icon={Globe}>
+      <SettingsSection id="region" title={t.region.title} icon={Globe}>
         <SettingsRow
           label={t.region.currencyTitle}
           description={t.region.currencyDesc}
