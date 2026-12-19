@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import test from "node:test";
 
 import {
@@ -117,4 +118,88 @@ test("success transactions have a transaction hash", () => {
       `Success transaction ${item.id} should have a 64-char transaction hash`,
     );
   }
+});
+
+test("filterAndPaginateHistory keeps dateTo cutoff at UTC midnight across DST transitions", () => {
+  const script = `
+    import assert from "node:assert/strict";
+    import { filterAndPaginateHistory, MOCK_HISTORY_ITEMS } from "./src/lib/transaction-history.ts";
+
+    // Spring-forward in America/New_York: 2026-03-08T07:00:00Z (2am EST -> 3am EDT).
+    // Local setDate() shifts 2026-03-08T00:00Z to 2026-03-08T23:00Z, dropping 23:30Z.
+    MOCK_HISTORY_ITEMS.unshift(
+      {
+        id: "dst-spring-in",
+        kind: "deposit",
+        title: "Deposit confirmed",
+        detail: "DST spring-forward inside day",
+        amount: 100,
+        status: "success",
+        occurredAt: "2026-03-08T23:30:00.000Z",
+        txHash: null,
+      },
+      {
+        id: "dst-spring-out",
+        kind: "deposit",
+        title: "Deposit confirmed",
+        detail: "DST spring-forward next day",
+        amount: 100,
+        status: "success",
+        occurredAt: "2026-03-09T00:00:00.000Z",
+        txHash: null,
+      },
+      // Fall-back in America/New_York: 2026-11-01T06:00:00Z (2am EDT -> 1am EST).
+      // Local setDate() shifts 2026-11-01T00:00Z to 2026-11-02T01:00Z, wrongly including 00:30Z.
+      {
+        id: "dst-fall-in",
+        kind: "deposit",
+        title: "Deposit confirmed",
+        detail: "DST fall-back inside day",
+        amount: 100,
+        status: "success",
+        occurredAt: "2026-11-01T23:30:00.000Z",
+        txHash: null,
+      },
+      {
+        id: "dst-fall-out",
+        kind: "deposit",
+        title: "Deposit confirmed",
+        detail: "DST fall-back next day",
+        amount: 100,
+        status: "success",
+        occurredAt: "2026-11-02T00:30:00.000Z",
+        txHash: null,
+      },
+    );
+
+    const springIds = filterAndPaginateHistory({
+      kind: "all",
+      status: "all",
+      dateFrom: "2026-03-08",
+      dateTo: "2026-03-08",
+      page: 1,
+      pageSize: 100,
+    }).items.map((item) => item.id);
+
+    assert.ok(springIds.includes("dst-spring-in"), "should include 23:30Z on spring-forward day");
+    assert.ok(!springIds.includes("dst-spring-out"), "should exclude 00:00Z next day");
+
+    const fallIds = filterAndPaginateHistory({
+      kind: "all",
+      status: "all",
+      dateFrom: "2026-11-01",
+      dateTo: "2026-11-01",
+      page: 1,
+      pageSize: 100,
+    }).items.map((item) => item.id);
+
+    assert.ok(fallIds.includes("dst-fall-in"), "should include 23:30Z on fall-back day");
+    assert.ok(!fallIds.includes("dst-fall-out"), "should exclude 00:30Z next day");
+  `;
+
+  execFileSync(process.execPath, ["--import", "tsx", "--input-type=module", "-e", script], {
+    cwd: process.cwd(),
+    env: { ...process.env, TZ: "America/New_York" },
+    stdio: "pipe",
+  });
 });
