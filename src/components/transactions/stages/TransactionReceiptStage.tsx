@@ -26,6 +26,15 @@ export function TransactionReceiptStage({
   const { messages } = useI18n();
   const t = messages.transactions;
 
+  const isCustomAsset = Boolean(
+    receipt.quote.asset?.issuer ||
+      (receipt.quote.asset?.code && receipt.quote.asset.code !== "XLM"),
+  );
+  const formatQuoteAmount = (val: number) =>
+    isCustomAsset
+      ? `${val.toFixed(2)} ${receipt.quote.asset?.code}`
+      : formatCurrency(val);
+
   return (
     <div
       className={`${styles.receiptCard} ${styles.form}`}
@@ -69,7 +78,7 @@ export function TransactionReceiptStage({
         <div className={styles.detailRow}>
           <span className={styles.detailLabel}>{t.shared.amount}</span>
           <span className={`${styles.detailValue} ${styles.detailValueMono}`}>
-            {formatCurrency(receipt.quote.amount)}
+            {formatQuoteAmount(receipt.quote.amount)}
           </span>
         </div>
         <div className={styles.detailRow}>

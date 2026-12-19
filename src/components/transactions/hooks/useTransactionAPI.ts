@@ -61,6 +61,12 @@ const quoteSchema = z.object({
     walletLabel: z.string(),
     strategyLabel: z.string(),
     estimatedSettlement: z.string(),
+    asset: z
+        .object({
+            code: z.string(),
+            issuer: z.string().optional(),
+        })
+        .optional(),
 }) satisfies z.ZodType<TransactionQuote>;
 
 const quoteResponseSchema = z.object({ quote: quoteSchema });

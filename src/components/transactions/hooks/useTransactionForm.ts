@@ -7,6 +7,7 @@
 
 import { useState, useCallback } from "react";
 import {
+    AccountReserveInfo,
     TransactionFieldErrors,
     TransactionFormValues,
     TransactionKind,
@@ -15,7 +16,14 @@ import {
     validateTransactionValues,
 } from "@/lib/transactions";
 
-export function useTransactionForm(kind: TransactionKind, tDomain: TransactionDomainMessages) {
+export function useTransactionForm(
+    kind: TransactionKind,
+    tDomain: TransactionDomainMessages,
+    validationOptions?: {
+        availableAmount?: number;
+        reserveInfo?: AccountReserveInfo;
+    },
+) {
     const [formValues, setFormValues] = useState<TransactionFormValues>(() =>
         getDefaultTransactionValues(kind),
     );
@@ -41,7 +49,13 @@ export function useTransactionForm(kind: TransactionKind, tDomain: TransactionDo
     );
 
     const validate = useCallback((): boolean => {
-        const localErrors = validateTransactionValues(kind, formValues, tDomain);
+        const localErrors = validateTransactionValues(
+            kind,
+            formValues,
+            tDomain,
+            validationOptions?.reserveInfo,
+            validationOptions?.availableAmount,
+        );
 
         if (Object.keys(localErrors).length > 0) {
             setFieldErrors(localErrors);
@@ -50,7 +64,7 @@ export function useTransactionForm(kind: TransactionKind, tDomain: TransactionDo
 
         setFieldErrors({});
         return true;
-    }, [kind, formValues, tDomain]);
+    }, [kind, formValues, tDomain, validationOptions?.reserveInfo, validationOptions?.availableAmount]);
 
     const reset = useCallback(() => {
         setFormValues(getDefaultTransactionValues(kind));
