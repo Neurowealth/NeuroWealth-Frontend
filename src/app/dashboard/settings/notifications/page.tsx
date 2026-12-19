@@ -29,6 +29,7 @@ type TogglePath =
   | ["channels", "email"]
   | ["categories", "transactions"]
   | ["emailDigest", "weeklyDigest"]
+  | ["emailDigest", "monthlyStatement"]
   | ["categories", "promotions"]
   | ["emailDigest", "securityAlerts"];
 
@@ -82,13 +83,16 @@ export default function NotificationsSettingsPage() {
     return <SettingsSectionSkeleton rows={5} />;
   }
 
-  const enabledCount = [
+  const enabledFlags = [
     draft.channels.email,
     draft.channels.email && draft.categories.transactions,
     draft.channels.email && draft.emailDigest.weeklyDigest,
+    draft.channels.email && draft.emailDigest.monthlyStatement,
     draft.channels.email && draft.categories.promotions,
     draft.emailDigest.securityAlerts,
-  ].filter(Boolean).length;
+  ];
+  const enabledCount = enabledFlags.filter(Boolean).length;
+  const totalToggleCount = enabledFlags.length;
 
   const togglePreference = ([section, key]: TogglePath) => {
     setDraft((current) => {
@@ -195,6 +199,14 @@ export default function NotificationsSettingsPage() {
               onChange={() => togglePreference(["emailDigest", "weeklyDigest"])}
             />
             <PreferenceToggle
+              id="monthly-statement"
+              title={t.channels.monthlyStatementTitle}
+              description={t.channels.monthlyStatementDesc}
+              checked={draft.emailDigest.monthlyStatement}
+              disabled={!editing || !draft.channels.email}
+              onChange={() => togglePreference(["emailDigest", "monthlyStatement"])}
+            />
+            <PreferenceToggle
               id="marketing-emails"
               title={t.channels.productTitle}
               description={t.channels.productDesc}
@@ -228,7 +240,7 @@ export default function NotificationsSettingsPage() {
             <div className="space-y-3">
               <div className="flex items-center justify-between rounded-xl border border-slate-700/50 bg-slate-950/35 px-4 py-3 text-sm">
                 <span className="text-slate-300">{t.summary.enabledPreferences}</span>
-                <span className="font-semibold text-sky-300">{enabledCount} / 5</span>
+                <span className="font-semibold text-sky-300">{enabledCount} / {totalToggleCount}</span>
               </div>
               <div className="flex items-center justify-between rounded-xl border border-slate-700/50 bg-slate-950/35 px-4 py-3 text-sm">
                 <span className="text-slate-300">{t.summary.emailChannel}</span>
