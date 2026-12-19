@@ -1,9 +1,17 @@
 import {
-  getActiveIntlLocale,
   getActiveLocale,
   subscribeToLocaleChange,
 } from "@/lib/i18n/locale-state";
 import { dictionaries } from "@/lib/i18n/messages";
+
+import {
+  getDisplayLocale,
+  getDisplayCurrency,
+  normalizeDisplayLocale,
+  normalizeDisplayCurrency,
+  subscribeDisplayPreferences,
+  type DisplayPreferences,
+} from "@/lib/i18n/display-preferences";
 
 const numberFormatCache = new Map<string, Intl.NumberFormat>();
 const dateTimeFormatCache = new Map<string, Intl.DateTimeFormat>();
@@ -13,9 +21,8 @@ export function clearFormatterCache(): void {
   dateTimeFormatCache.clear();
 }
 
-subscribeToLocaleChange(() => {
-  clearFormatterCache();
-});
+subscribeToLocaleChange(clearFormatterCache);
+subscribeDisplayPreferences(clearFormatterCache);
 
 function buildCacheKey(
   locale: string,
@@ -38,8 +45,8 @@ function buildCacheKey(
 
 function getCachedNumberFormat(
   options?: Intl.NumberFormatOptions,
+  locale = getDisplayLocale(),
 ): Intl.NumberFormat {
-  const locale = getActiveIntlLocale();
   const key = buildCacheKey(
     locale,
     options as Record<string, unknown> | undefined,
@@ -55,7 +62,7 @@ function getCachedNumberFormat(
 function getCachedDateTimeFormat(
   options?: Intl.DateTimeFormatOptions,
 ): Intl.DateTimeFormat {
-  const locale = getActiveIntlLocale();
+  const locale = getDisplayLocale();
   const key = buildCacheKey(
     locale,
     options as Record<string, unknown> | undefined,
@@ -107,8 +114,17 @@ const TIMESTAMP_OPTIONS: Intl.DateTimeFormatOptions = {
   minute: "2-digit",
 };
 
-function getCurrencyFormatter() {
-  return getCachedNumberFormat(CURRENCY_OPTIONS);
+function getCurrencyFormatter(
+  overrides?: DisplayPreferences,
+  options = CURRENCY_OPTIONS,
+) {
+  return getCachedNumberFormat(
+    {
+      ...options,
+      currency: normalizeDisplayCurrency(overrides?.currency) ?? getDisplayCurrency(),
+    },
+    normalizeDisplayLocale(overrides?.locale) ?? getDisplayLocale(),
+  );
 }
 
 function getPercentFormatter() {
@@ -119,19 +135,18 @@ function getApyFormatter() {
   return getCachedNumberFormat(APY_OPTIONS);
 }
 
-function getPreciseCurrencyFormatter() {
-  return getCachedNumberFormat(PRECISE_CURRENCY_OPTIONS);
+function formatTimestampDate(date: Date): string {
+  const options = date.getFullYear() === new Date().getFullYear()
+    ? TIMESTAMP_OPTIONS
+    : { ...TIMESTAMP_OPTIONS, year: "numeric" as const };
+  return getCachedDateTimeFormat(options).format(date);
 }
 
-function getTimestampFormatter() {
-  return getCachedDateTimeFormat(TIMESTAMP_OPTIONS);
-}
-
-export function formatCurrency(value: number, overrides?: FormatOverrides): string {
+export function formatCurrency(value: number, overrides?: DisplayPreferences): string {
   return getCurrencyFormatter(overrides).format(value);
 }
 
-export function formatSignedCurrency(value: number, overrides?: FormatOverrides): string {
+export function formatSignedCurrency(value: number, overrides?: DisplayPreferences): string {
   const absoluteValue = getCurrencyFormatter(overrides).format(Math.abs(value));
   const roundedValue = Number(value.toFixed(2));
 
@@ -181,8 +196,8 @@ export function numericSign(value: number): NumericSign {
  * Full-precision, locale-aware currency string for tooltips. Keeps up to 8
  * fraction digits so the underlying value is never silently truncated.
  */
-export function formatCurrencyPrecise(value: number, overrides?: FormatOverrides): string {
-  return getPreciseCurrencyFormatter(overrides).format(value);
+export function formatCurrencyPrecise(value: number, overrides?: DisplayPreferences): string {
+  return getCurrencyFormatter(overrides, PRECISE_CURRENCY_OPTIONS).format(value);
 }
 
 /**
@@ -204,16 +219,16 @@ export function formatApyRange(min: number, max: number): string {
  * Compact currency for dense widgets (e.g. $12.3K). Locale-aware.
  */
 export function formatCompactCurrency(value: number): string {
-  return getCachedNumberFormat(COMPACT_CURRENCY_OPTIONS).format(value);
+  return getCurrencyFormatter(undefined, COMPACT_CURRENCY_OPTIONS).format(value);
 }
 
 export function formatTimestamp(value: string): string {
-  return getTimestampFormatter().format(new Date(value));
+  return formatTimestampDate(new Date(value));
 }
 
 export function formatSyncLabel(value: string): string {
   const prefix = dictionaries[getActiveLocale()].formatters.updatedPrefix;
-  return `${prefix} ${getTimestampFormatter().format(new Date(value))}`;
+  return `${prefix} ${formatTimestampDate(new Date(value))}`;
 }
 
 function getDateFormatter(options?: Intl.DateTimeFormatOptions) {

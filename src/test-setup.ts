@@ -27,6 +27,8 @@ export function setupDomGlobals() {
     pretendToBeVisual: true,
   });
 
+  dom.window.fetch = (...args) => globalThis.fetch(...args);
+
   Object.defineProperty(globalThis, "window", { value: dom.window, writable: true, configurable: true });
   Object.defineProperty(globalThis, "self", { value: dom.window, writable: true, configurable: true });
   Object.defineProperty(globalThis, "document", { value: dom.window.document, writable: true, configurable: true });

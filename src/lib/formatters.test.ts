@@ -21,7 +21,6 @@ import {
   resetDisplayPreferences,
   setDisplayPreferences,
 } from "./i18n/display-preferences";
-import { formatNumber } from "./formatters";
 
 describe("formatters", () => {
   // Mock locale to ensure consistent test results

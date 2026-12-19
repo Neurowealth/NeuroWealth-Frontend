@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { strategyKindSchema } from "./api.ts";
+import { strategyKindSchema } from "./api";
 
 test("strategyKindSchema validates valid strategies", () => {
   assert.doesNotThrow(() => {

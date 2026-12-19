@@ -242,7 +242,7 @@ test("GET /api/strategy returns 502 BACKEND_ERROR when backend returns non-OK re
   }
 });
 
-test("GET /api/strategy returns 200 with fallback to cookie when backend fetch throws exception", async () => {
+test("GET /api/strategy returns 503 when backend fetch throws an exception", async () => {
   const originalEnv = process.env.NEUROWEALTH_API_BASE_URL;
   const originalFetch = globalThis.fetch;
   process.env.NEUROWEALTH_API_BASE_URL = "https://mock-api.local";
@@ -256,10 +256,9 @@ test("GET /api/strategy returns 200 with fallback to cookie when backend fetch t
     const res = await GET(req);
     const body = await res.json();
 
-    // Falls back to local cookie when backend is unavailable
-    assert.equal(res.status, 200);
-    assert.equal(body.success, true);
-    assert.equal(body.data.strategy, "growth");
+    assert.equal(res.status, 503);
+    assert.equal(body.success, false);
+    assert.equal(body.error.code, "BACKEND_ERROR");
   } finally {
     restoreEnv("NEUROWEALTH_API_BASE_URL", originalEnv);
     globalThis.fetch = originalFetch;
@@ -295,7 +294,7 @@ test("PUT /api/strategy maps a non-OK backend response to the error envelope", a
 test("PUT /api/strategy maps a backend error envelope on a 2xx response", async () => {
   const originalEnv = process.env.NEUROWEALTH_API_BASE_URL;
   const originalFetch = globalThis.fetch;
-  process.env.NEUROWEALTH_API_BASE_URL = "http://mock-api.local";
+  process.env.NEUROWEALTH_API_BASE_URL = "https://mock-api.local";
 
   try {
     globalThis.fetch = async () => {
@@ -325,7 +324,7 @@ test("PUT /api/strategy maps a backend error envelope on a 2xx response", async 
 test("PUT /api/strategy returns 502 BACKEND_ERROR for a non-JSON backend body", async () => {
   const originalEnv = process.env.NEUROWEALTH_API_BASE_URL;
   const originalFetch = globalThis.fetch;
-  process.env.NEUROWEALTH_API_BASE_URL = "http://mock-api.local";
+  process.env.NEUROWEALTH_API_BASE_URL = "https://mock-api.local";
 
   try {
     globalThis.fetch = async () => {
@@ -351,7 +350,7 @@ test("PUT /api/strategy returns 502 BACKEND_ERROR for a non-JSON backend body", 
 test("PUT /api/strategy returns 502 BACKEND_ERROR when the backend payload is malformed", async () => {
   const originalEnv = process.env.NEUROWEALTH_API_BASE_URL;
   const originalFetch = globalThis.fetch;
-  process.env.NEUROWEALTH_API_BASE_URL = "http://mock-api.local";
+  process.env.NEUROWEALTH_API_BASE_URL = "https://mock-api.local";
 
   try {
     globalThis.fetch = async () => {
@@ -377,7 +376,7 @@ test("PUT /api/strategy returns 502 BACKEND_ERROR when the backend payload is ma
 test("PUT /api/strategy wraps a bare backend success payload in the app envelope", async () => {
   const originalEnv = process.env.NEUROWEALTH_API_BASE_URL;
   const originalFetch = globalThis.fetch;
-  process.env.NEUROWEALTH_API_BASE_URL = "http://mock-api.local";
+  process.env.NEUROWEALTH_API_BASE_URL = "https://mock-api.local";
 
   try {
     globalThis.fetch = async () => {
@@ -403,7 +402,7 @@ test("PUT /api/strategy wraps a bare backend success payload in the app envelope
 test("PUT /api/strategy unwraps a wrapped backend success envelope", async () => {
   const originalEnv = process.env.NEUROWEALTH_API_BASE_URL;
   const originalFetch = globalThis.fetch;
-  process.env.NEUROWEALTH_API_BASE_URL = "http://mock-api.local";
+  process.env.NEUROWEALTH_API_BASE_URL = "https://mock-api.local";
 
   try {
     globalThis.fetch = async () => {
@@ -440,10 +439,9 @@ test("PUT /api/strategy returns 503 BACKEND_ERROR when backend fetch throws netw
     const res = await PUT(req);
     const body = await res.json();
 
-    // Falls back to local cookie update when backend is unavailable
-    assert.equal(res.status, 200);
-    assert.equal(body.success, true);
-    assert.equal(body.data.strategy, "conservative");
+    assert.equal(res.status, 503);
+    assert.equal(body.success, false);
+    assert.equal(body.error.code, "BACKEND_ERROR");
   } finally {
     restoreEnv("NEUROWEALTH_API_BASE_URL", originalEnv);
     globalThis.fetch = originalFetch;

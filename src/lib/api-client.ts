@@ -285,10 +285,15 @@ export async function apiRequest<T>(
  */
 export const SERVER_FETCH_TIMEOUT_MS = 10_000;
 
-/**
- * Result shape returned when a proxy fetch times out or aborts.
- * Callers should turn this into the appropriate HTTP response.
- */
+/** Indicates that a server-side proxy request exceeded its timeout. */
+export class ServerFetchTimeoutError extends Error {
+  constructor() {
+    super("The upstream request timed out.");
+    this.name = "ServerFetchTimeoutError";
+  }
+}
+
+/** Result shape for callers that report timeout state. */
 export type ServerFetchTimeoutResult =
   | { timedOut: true }
   | { timedOut: false };

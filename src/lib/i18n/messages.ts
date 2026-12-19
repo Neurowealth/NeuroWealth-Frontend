@@ -594,6 +594,19 @@ export interface AppMessages {
       disconnectVault: string;
       reconnectVault: string;
       destinationValid: string;
+      assetLabel: string;
+      assetHint: string;
+      addTrustline: string;
+      cancelTrustline: string;
+      trustlineCodeLabel: string;
+      trustlineCodePlaceholder: string;
+      trustlineIssuerLabel: string;
+      trustlineIssuerPlaceholder: string;
+      submitTrustline: string;
+      addingTrustline: string;
+      trustlineAdded: string;
+      trustlineInvalid: string;
+      trustlineFailed: string;
       anchoredNote: string;
       preparing: string;
     };
@@ -706,6 +719,7 @@ export interface AppMessages {
         minWithdrawal: (min: number) => string;
         fundingAvailable: (amt: string) => string;
         withdrawAvailable: (amt: string) => string;
+        reserveBreach: (max: string, reserve: string) => string;
         enterDestination: string;
         validStellarAddress: string;
         federationLookupFailed: string;
@@ -2075,6 +2089,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             `Minimum withdrawal amount is ${min} USDC.`,
           fundingAvailable: (amt: string) =>
             `Funding wallet only has ${amt} USDC available.`,
+          reserveBreach: (max: string, reserve: string) =>
+            `Withdraw at most ${max} XLM to keep the required ${reserve} XLM reserve.`,
           withdrawAvailable: (amt: string) =>
             `Available to withdraw is ${amt} USDC.`,
           enterDestination: "Enter a destination wallet address.",
@@ -3720,6 +3736,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             `Le montant minimum du retrait est de ${min} USDC.`,
           fundingAvailable: (amt: string) =>
             `Le portefeuille de financement ne dispose que de ${amt} USDC.`,
+          reserveBreach: (max: string, reserve: string) =>
+            `Retirez au maximum ${max} XLM pour conserver la réserve requise de ${reserve} XLM.`,
           withdrawAvailable: (amt: string) =>
             `Le montant disponible pour le retrait est de ${amt} USDC.`,
           enterDestination:

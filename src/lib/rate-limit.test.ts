@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { checkRateLimit, resetRateLimitStore } from "./rate-limit.ts";
+import { checkRateLimit, resetRateLimitStore } from "./rate-limit";
 
 test("rate limiting: allows request within limit", () => {
   resetRateLimitStore();
