@@ -339,6 +339,8 @@ export interface AppMessages {
         transactionDesc: string;
         weeklyTitle: string;
         weeklyDesc: string;
+        monthlyStatementTitle: string;
+        monthlyStatementDesc: string;
         productTitle: string;
         productDesc: string;
         securityTitle: string;
@@ -615,6 +617,7 @@ export interface AppMessages {
       retryUpdated: string;
       newTransaction: string;
       switchFlow: string;
+      saveReceipt: string;
     };
     history: {
       eyebrow: string;
@@ -656,6 +659,10 @@ export interface AppMessages {
       loadError: string;
       loadingLabel: string;
       loadingText: string;
+      exportCsv: string;
+      exporting: string;
+      exportEmpty: string;
+      exportFailed: string;
     };
     list: {
       heading: string;
@@ -1660,6 +1667,9 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
           weeklyTitle: "Weekly digest",
           weeklyDesc:
             "Bundle performance summaries and highlights into a single weekly update.",
+          monthlyStatementTitle: "Monthly account statement",
+          monthlyStatementDesc:
+            "Receive a monthly summary of balance changes, transactions, and strategy performance.",
           productTitle: "Product updates",
           productDesc:
             "Hear about launches, experiments, and platform improvements.",
@@ -1962,6 +1972,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         retryUpdated: "Retry after reviewing the updated validation details.",
         newTransaction: "New transaction",
         switchFlow: "Switch flow",
+        saveReceipt: "Save receipt",
       },
       history: {
         eyebrow: "Activity",
@@ -2004,6 +2015,10 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         loadError: "Unable to load transaction history.",
         loadingLabel: "Loading transactions",
         loadingText: "Loading transaction history…",
+        exportCsv: "Export CSV",
+        exporting: "Exporting…",
+        exportEmpty: "No transactions match the current filters.",
+        exportFailed: "The export failed. Please try again.",
       },
       list: {
         heading: "Transactions",
@@ -3281,6 +3296,9 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
           weeklyTitle: "Résumé hebdomadaire",
           weeklyDesc:
             "Regrouper les résumés de performance et les points saillants en une mise à jour hebdomadaire.",
+          monthlyStatementTitle: "Relevé de compte mensuel",
+          monthlyStatementDesc:
+            "Recevez un résumé mensuel des changements de solde, des transactions et de la performance de la stratégie.",
           productTitle: "Mises à jour du produit",
           productDesc:
             "Découvrez les lancements, les expériences et les améliorations de la plateforme.",
@@ -3591,6 +3609,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
           "Réessayez après avoir vérifié les détails de validation mis à jour.",
         newTransaction: "Nouvelle transaction",
         switchFlow: "Changer de flux",
+        saveReceipt: "Enregistrer le reçu",
       },
       history: {
         eyebrow: "Activité",
@@ -3635,6 +3654,10 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         loadError: "Impossible de charger l'historique des transactions.",
         loadingLabel: "Chargement des transactions",
         loadingText: "Chargement de l'historique des transactions…",
+        exportCsv: "Exporter en CSV",
+        exporting: "Exportation…",
+        exportEmpty: "Aucune transaction ne correspond aux filtres actuels.",
+        exportFailed: "L'exportation a échoué. Veuillez réessayer.",
       },
       list: {
         heading: "Transactions",
