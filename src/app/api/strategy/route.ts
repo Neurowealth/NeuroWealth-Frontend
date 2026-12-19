@@ -33,6 +33,26 @@ export async function GET(request: NextRequest) {
   const authError = requireAuth(request);
   if (authError) return authError;
 
+  const session = getSessionFromRequest(request);
+  const ip = getRateLimitKey(request);
+  const clientId = ip ?? (session?.token ? `session:${session.token}` : null);
+
+  if (clientId) {
+    const limit = checkRateLimit(`GET:/api/strategy:${clientId}`, {
+      maxRequests: 30,
+      windowMs: 60_000,
+    });
+    if (!limit.allowed) {
+      return NextResponse.json(
+        errorResponse(ERROR_CODE.RATE_LIMITED, "Too many requests. Please try again later."),
+        {
+          status: HTTP_STATUS.TOO_MANY_REQUESTS,
+          headers: { "Retry-After": String(Math.ceil(limit.retryAfterMs / 1000)) },
+        },
+      );
+    }
+  }
+
   const strategyPath =
     process.env.NEUROWEALTH_STRATEGY_PATH ?? "/strategy/preference";
   const fetchBackend = createServerFetcher();

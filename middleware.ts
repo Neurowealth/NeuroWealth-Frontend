@@ -8,7 +8,38 @@ import {
 } from "./src/lib/auth-constants";
 import { isSessionCookieValid } from "./src/lib/api-auth";
 
+function generateNonce(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
+function buildCsp(nonce: string): string {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data:",
+    "connect-src 'self' https:",
+    "frame-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join("; ");
+}
+
 export function middleware(request: NextRequest) {
+  const nonce = generateNonce();
+  const csp = buildCsp(nonce);
+
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+
   const cookieValue = request.cookies.get(SESSION_COOKIE_NAME)?.value;
   const authenticated = isSessionCookieValid(cookieValue);
   const url = request.nextUrl.clone();
@@ -19,31 +50,34 @@ export function middleware(request: NextRequest) {
       "from",
       `${request.nextUrl.pathname}${request.nextUrl.search}`,
     );
-    return NextResponse.redirect(url);
+    const response = NextResponse.redirect(url);
+    response.headers.set("Content-Security-Policy", csp);
+    response.headers.set("x-nonce", nonce);
+    return response;
   }
 
   if (authenticated && isAuthOnlyPath(url.pathname)) {
     url.pathname = POST_SIGN_IN_PATH;
     url.searchParams.delete("from");
-    return NextResponse.redirect(url);
+    const response = NextResponse.redirect(url);
+    response.headers.set("Content-Security-Policy", csp);
+    response.headers.set("x-nonce", nonce);
+    return response;
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next({
+    request: {
+      headers: requestHeaders,
+    },
+  });
+  response.headers.set("Content-Security-Policy", csp);
+  response.headers.set("x-nonce", nonce);
+  return response;
 }
 
 export const config = {
   matcher: [
-    // Protected routes — redirect unauthenticated users to /login
-    "/dashboard/:path*",
-    "/profile",
-    "/profile/:path*",
-    "/settings",
-    "/settings/:path*",
-    "/onboarding",
-    "/onboarding/:path*",
-    "/login",
-    "/login/:path*",
-    "/signup",
-    "/signup/:path*",
+    // Apply nonce-based CSP to all routes except static assets and API routes
+    "/((?!api|_next/static|_next/image|favicon.ico).*)",
   ],
 };
