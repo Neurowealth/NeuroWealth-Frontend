@@ -54,9 +54,29 @@ const CtaSection = dynamicImport(
   { ssr: true }
 );
 
+const softwareApplicationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "NeuroWealth",
+  description:
+    "NeuroWealth is an autonomous AI agent that deploys your USDC into the highest-yielding DeFi opportunities on Stellar — automatically, 24/7. No DeFi knowledge required.",
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Web",
+  url: "https://neurowealth.app",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+  },
+};
+
 export default function Home() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareApplicationJsonLd) }}
+      />
       <Navbar />
 
       <main id={MAIN_CONTENT_LANDMARK_ID} tabIndex={-1}>

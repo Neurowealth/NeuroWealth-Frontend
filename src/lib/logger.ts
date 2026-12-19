@@ -1,4 +1,5 @@
 import { random } from "./seeded-rng";
+import { captureException } from "./error-monitoring";
 
 /**
  * Centralized application logger with PII scrubbing and configurable log levels.
@@ -266,6 +267,7 @@ export function getApiErrorPresentation(
 
   return status === undefined ? presentation : { ...presentation, status };
 }
+
 export const logger = {
   info: (message: string, context?: unknown) => {
     const entry = createEntry("info", message, context);
@@ -285,5 +287,6 @@ export const logger = {
     const entry = createEntry("error", message, context);
     emitToConsole("error", message, entry.context);
     notifyListeners(entry);
+    captureException(entry.message, entry.context);
   },
 };
