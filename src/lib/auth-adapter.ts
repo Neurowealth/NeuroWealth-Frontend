@@ -43,6 +43,7 @@ export interface AuthAdapter {
         email: string,
         name: string,
         password: string,
+        acceptance?: { tosVersion: string; acceptedAt: string },
     ): Promise<AuthSession>;
 
     /**

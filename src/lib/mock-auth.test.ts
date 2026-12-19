@@ -43,7 +43,7 @@ test("mockAuth.signUp — handles new account creation and returns enumeration-s
 
   // Attempting to sign up with existing email returns enumeration-safe message
   await assert.rejects(
-    async () => mockAuth.signUp("demo@neurowealth.app", "Duplicate", "pass123"),
+    async () => mockAuth.signUp("demo@neurowealth.app", "Duplicate", "password123"),
     /If this email is available, a confirmation has been sent\./,
   );
 });

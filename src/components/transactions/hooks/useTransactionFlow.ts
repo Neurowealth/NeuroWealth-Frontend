@@ -38,6 +38,7 @@ import type { ScenarioType } from "@/contexts/SandboxContext";
 import { getTheme } from "../utils/transaction-utils";
 import { useTransactionForm } from "./useTransactionForm";
 import { useTransactionAPI } from "./useTransactionAPI";
+import { getAuditService } from "@/lib/audit-service";
 
 type ThemeMode = "light" | "dark";
 type Stage = "form" | "confirm" | "pending" | "success" | "failure" | "error";
@@ -359,6 +360,11 @@ export function useTransactionFlow({
       }
       setStage("pending");
       setLastFailedAction(null);
+      void getAuditService().logEvent("transaction", {
+        kind,
+        status: "pending",
+        reference: result.pending.quote.reference,
+      });
 
       timeoutRef.current = window.setTimeout(() => {
         const nextReceipt = buildTransactionReceipt(

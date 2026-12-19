@@ -11,6 +11,7 @@ import React, {
 import type { AuthSession } from "@/lib/auth-adapter";
 import { getAuthAdapter } from "@/lib/auth-provider-factory";
 import { analytics } from "@/lib/analytics";
+import { getAuditService } from "@/lib/audit-service";
 
 import { useRouter } from "next/navigation";
 import {
@@ -24,7 +25,12 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, name: string, password: string) => Promise<void>;
+  signUp: (
+    email: string,
+    name: string,
+    password: string,
+    acceptance?: { tosVersion: string; acceptedAt: string },
+  ) => Promise<void>;
   signOut: () => void;
 }
 
@@ -97,6 +103,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(session.user);
         setSessionCookie(session);
         analytics.track("auth_sign_in", { userId: session.user.id });
+        void getAuditService().logEvent("login", { status: "success" });
       } catch (err) {
         analytics.track("auth_sign_in_failed");
         throw err;
@@ -108,10 +115,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const signUp = useCallback(
-    async (email: string, name: string, password: string) => {
+    async (
+      email: string,
+      name: string,
+      password: string,
+      acceptance?: { tosVersion: string; acceptedAt: string },
+    ) => {
       setLoading(true);
       try {
-        const session = await authAdapter.signUp(email, name, password);
+        const session = await authAdapter.signUp(email, name, password, acceptance);
         setUser(session.user);
         setSessionCookie(session);
         analytics.track("auth_sign_up", { userId: session.user.id });
@@ -127,6 +139,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(() => {
     analytics.track("auth_sign_out", { userId: user?.id });
+    void getAuditService().logEvent("logout", { status: "success" });
     authAdapter.signOut();
     clearSessionCookie();
     setUser(null);

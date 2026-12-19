@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check, CheckCircle2, X } from "lucide-react";
 import { useAuth } from "@/contexts";
 import { mockAuditService } from "@/lib/mock-audit";
+import { CURRENT_TOS_VERSION } from "@/lib/mock-auth";
 import {
   Button,
   Card,
@@ -148,7 +149,10 @@ export default function SignUpPage() {
     setState("loading");
 
     try {
-      await signUp(email, name, password);
+      await signUp(email, name, password, {
+        tosVersion: CURRENT_TOS_VERSION,
+        acceptedAt: new Date().toISOString(),
+      });
       setState("success");
       mockAuditService.logEvent("signup", {
         status: "success",
