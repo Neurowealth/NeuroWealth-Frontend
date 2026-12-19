@@ -63,7 +63,10 @@ test.describe("Withdrawal flow", () => {
     await expect(receipt.getByText(/Treasury liquidity changed mid-flight/)).toBeVisible();
     await expect(receipt.getByText(reference, { exact: true })).toBeVisible();
     await expect(receipt).toBeInViewport({ ratio: 1 });
-    await expect(receipt).toHaveScreenshot("withdrawal-failure.png");
+    // Chromium font rasterization varies between the baseline and CI images.
+    await expect(receipt).toHaveScreenshot("withdrawal-failure.png", {
+      maxDiffPixelRatio: 0.006,
+    });
 
     await receipt.getByRole("button", { name: "New transaction" }).click();
     await expect(receipt).toBeHidden();
