@@ -56,14 +56,17 @@ test("GET /api/transaction-preview rate limits repeated requests from the same I
   resetRateLimitStore();
 });
 
-test("GET /api/transaction-preview skips IP-based rate limiting when no IP headers are present", async () => {
+test("GET /api/transaction-preview uses a fallback rate limit when no IP headers are present", async () => {
   resetRateLimitStore();
 
-  // Requests without IP headers should not share a single "unknown" bucket and get blocked
-  for (let i = 0; i < 35; i++) {
+  for (let i = 0; i < 30; i++) {
     const res = await GET(makeRequest());
     assert.equal(res.status, 200);
   }
+
+  const limited = await GET(makeRequest());
+  assert.equal(limited.status, 429);
+  assert.equal((await limited.json()).error.code, "RATE_LIMITED");
 
   resetRateLimitStore();
 });

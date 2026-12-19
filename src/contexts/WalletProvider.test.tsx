@@ -15,7 +15,7 @@ import "@/test-utils/jsdom-setup";
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { act, createElement, type ReactNode } from "react";
+import React, { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 import {
@@ -42,7 +42,7 @@ import {
 const TEST_PK =
   "GCKFBEIYTKP4LL6BRC2CKM6V5GU4DZWXG6ULPYDLY3PCMQNJ7TS5C53Q";
 const NETWORK = "Test SDF Network ; September 2015";
-const HORIZON = "http://127.0.0.1:9";
+const HORIZON = "https://127.0.0.1:9";
 
 let latest: WalletContextState | undefined;
 let latestConfig: ReturnType<typeof useWalletConfig>;
@@ -50,17 +50,15 @@ let latestConfig: ReturnType<typeof useWalletConfig>;
 function Probe() {
   latest = useWallet();
   latestConfig = useWalletConfig();
-  return createElement("span", null, "probe");
+  return <span>probe</span>;
 }
 
 function renderProvider(root: Root) {
   act(() => {
     root.render(
-      createElement(
-        WalletProvider,
-        { horizonUrl: HORIZON, network: NETWORK },
-        createElement(Probe),
-      ) as ReactNode,
+      <WalletProvider horizonUrl={HORIZON} network={NETWORK}>
+        <Probe />
+      </WalletProvider>,
     );
   });
 }
