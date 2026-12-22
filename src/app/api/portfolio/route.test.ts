@@ -148,7 +148,7 @@ test("GET /api/portfolio normalizes real backend responses when NEUROWEALTH_API_
 
 test("GET /api/portfolio returns 408 when the backend never responds", async () => {
   const originalUrl = process.env.NEUROWEALTH_API_BASE_URL;
-  process.env.NEUROWEALTH_API_BASE_URL = "http://mock-api.local";
+  process.env.NEUROWEALTH_API_BASE_URL = "https://mock-api.local";
 
   const originalFetch = global.fetch;
 

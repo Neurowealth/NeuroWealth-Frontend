@@ -8,6 +8,7 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 // This test mounts AuthProvider directly to isolate its storage listener.
 // eslint-disable-next-line no-restricted-imports
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { I18nProvider } from "@/contexts/I18nContext";
 import { SESSION_STORAGE_KEY } from "@/lib/auth-constants";
 import { adaptMockAuthUser } from "@/lib/user";
 
@@ -36,7 +37,7 @@ test("AuthContext syncs sign-out after a cross-tab localStorage.clear event", ()
     JSON.stringify({
       user,
       token: "fixture-token",
-      expiresAt: Date.now() + 60_000,
+      expiresAt: Date.now() + 60 * 60_000,
     }),
   );
 
@@ -51,9 +52,13 @@ test("AuthContext syncs sign-out after a cross-tab localStorage.clear event", ()
           AppRouterContext.Provider,
           { value: {} as never },
           createElement(
-            AuthProvider,
+            I18nProvider,
             null,
-            createElement(AuthStateProbe),
+            createElement(
+              AuthProvider,
+              null,
+              createElement(AuthStateProbe),
+            ),
           ),
         ),
       );

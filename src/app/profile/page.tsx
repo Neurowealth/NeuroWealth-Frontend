@@ -1,5 +1,6 @@
 "use client";
 
+import { MAIN_CONTENT_LANDMARK_ID } from "@/lib/app-landmarks";
 import { useState, useEffect, useCallback } from "react";
 import { Navbar } from "@/components/Navbar";
 
@@ -20,6 +21,7 @@ import { ProfileFormSkeleton } from "@/components/ui/Skeleton";
 import { useI18n } from "@/contexts/I18nContext";
 import type { AppMessages } from "@/lib/i18n/messages";
 
+import { createSingleTimer } from "@/lib/single-timer";
 import { ProfileData, DEFAULT_PROFILE, getProfileAdapter } from "@/lib/profile-adapter";
 
 interface ValidationErrors {
@@ -159,6 +161,10 @@ export default function ProfilePage() {
   );
   const [saveError, setSaveError] = useState("");
   const [profileLoading, setProfileLoading] = useState(true);
+  const [statusTimer] = useState(createSingleTimer);
+
+  // Drop a pending status reset when the page unmounts (#1487)
+  useEffect(() => statusTimer.cancel, [statusTimer]);
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -190,6 +196,7 @@ export default function ProfilePage() {
   );
 
   const handleEdit = () => {
+    statusTimer.cancel();
     setDraft(saved);
     setErrors({});
     setSaveStatus("idle");
@@ -197,6 +204,7 @@ export default function ProfilePage() {
   };
 
   const handleCancel = () => {
+    statusTimer.cancel();
     setDraft(saved);
     setErrors({});
     setSaveStatus("idle");
@@ -208,6 +216,7 @@ export default function ProfilePage() {
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
 
+    statusTimer.cancel();
     setSaving(true);
     setSaveStatus("idle");
     setSaveError("");
@@ -217,7 +226,7 @@ export default function ProfilePage() {
       setSaved(draft);
       setSaveStatus("success");
       setEditing(false);
-      setTimeout(() => setSaveStatus("idle"), 4000);
+      statusTimer.schedule(() => setSaveStatus("idle"), 4000);
     } catch (err: unknown) {
       setSaveStatus("error");
       setSaveError(
@@ -232,7 +241,7 @@ export default function ProfilePage() {
     return (
       <>
         <Navbar />
-        <div className="profile-page">
+        <div className="profile-page" id={MAIN_CONTENT_LANDMARK_ID} tabIndex={-1}>
           <ProfileFormSkeleton />
         </div>
       </>
@@ -265,7 +274,7 @@ export default function ProfilePage() {
   return (
     <>
       <Navbar />
-      <div className="profile-page">
+      <div className="profile-page" id={MAIN_CONTENT_LANDMARK_ID} tabIndex={-1}>
         {/* ── Page Header ── */}
         <div className="profile-page-header">
           <div className="profile-avatar" aria-hidden="true">

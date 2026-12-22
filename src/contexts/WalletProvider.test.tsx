@@ -7,15 +7,15 @@
  *   3. network-mismatch status
  *
  * Pattern matches the provider consumers' tests (node:test + jsdom + createRoot).
- * Horizon is pointed at an unroutable local port so account calls fail fast
- * instead of hitting the network; the provider already treats that as "no balances".
+ * Stub Horizon account queries so provider transitions are deterministic.
  */
 
 import "@/test-utils/jsdom-setup";
 
 import assert from "node:assert/strict";
-import test from "node:test";
-import { act, createElement, type ReactNode } from "react";
+import test, { mock } from "node:test";
+import { Horizon } from "@stellar/stellar-sdk";
+import React, { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 import {
@@ -42,7 +42,7 @@ import {
 const TEST_PK =
   "GCKFBEIYTKP4LL6BRC2CKM6V5GU4DZWXG6ULPYDLY3PCMQNJ7TS5C53Q";
 const NETWORK = "Test SDF Network ; September 2015";
-const HORIZON = "http://127.0.0.1:9";
+const HORIZON = "https://127.0.0.1:9";
 
 let latest: WalletContextState | undefined;
 let latestConfig: ReturnType<typeof useWalletConfig>;
@@ -50,17 +50,15 @@ let latestConfig: ReturnType<typeof useWalletConfig>;
 function Probe() {
   latest = useWallet();
   latestConfig = useWalletConfig();
-  return createElement("span", null, "probe");
+  return <span>probe</span>;
 }
 
 function renderProvider(root: Root) {
   act(() => {
     root.render(
-      createElement(
-        WalletProvider,
-        { horizonUrl: HORIZON, network: NETWORK },
-        createElement(Probe),
-      ) as ReactNode,
+      <WalletProvider horizonUrl={HORIZON} network={NETWORK}>
+        <Probe />
+      </WalletProvider>,
     );
   });
 }
@@ -95,9 +93,20 @@ function mockKit(opts?: { address?: string; onSelected?: () => void }) {
   return instance;
 }
 
+const originalAccounts = Horizon.Server.prototype.accounts;
 const originalPassphrase = freighterAPI.getFreighterNetworkPassphrase;
 
+test.beforeEach(() => {
+  freighterAPI.getFreighterNetworkPassphrase = async () => NETWORK;
+  mock.method(Horizon.Server.prototype, "accounts", function (this: Horizon.Server) {
+    const builder = originalAccounts.call(this);
+    mock.method(builder, "call", async () => ({ balances: [] }));
+    return builder;
+  });
+});
+
 test.afterEach(async () => {
+  mock.restoreAll();
   freighterAPI.getFreighterNetworkPassphrase = originalPassphrase;
   clearPersistedWalletState();
   resetKitInstance();

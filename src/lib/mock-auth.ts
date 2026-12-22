@@ -29,9 +29,20 @@ const MOCK_USERS: Record<string, { password: string; user: MockAuthUserRecord }>
       avatar: undefined,
       walletAddress: "GDEMO...XLM",
       createdAt: new Date().toISOString(),
+      tosVersion: "2026-01-01",
+      acceptedAt: new Date().toISOString(),
     },
   },
 };
+
+export const CURRENT_TOS_VERSION = "2026-01-01";
+const MIN_PASSWORD_LENGTH = 8;
+
+function assertPasswordPolicy(password: string): void {
+  if (typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH) {
+    throw new Error("Password must be at least 8 characters");
+  }
+}
 
 /**
  * Generate a cryptographically secure session token.
@@ -162,6 +173,7 @@ export const mockAuth: AuthAdapter = {
     email: string,
     name: string,
     password: string,
+    acceptance?: { tosVersion: string; acceptedAt: string },
   ): Promise<AuthSession> {
     const limit = checkRateLimit(`signUp:${email.toLowerCase()}`, {
       maxRequests: 5,
@@ -180,11 +192,16 @@ export const mockAuth: AuthAdapter = {
       // new registrations (e.g. "check your email") to prevent enumeration.
       throw new Error("If this email is available, a confirmation has been sent.");
     }
+    assertPasswordPolicy(password);
+    const acceptedAt = acceptance?.acceptedAt ?? new Date().toISOString();
+    const tosVersion = acceptance?.tosVersion ?? CURRENT_TOS_VERSION;
     const user: MockAuthUserRecord = {
       id: `usr_${crypto.randomUUID()}`,
       email: email.toLowerCase(),
       name,
       createdAt: new Date().toISOString(),
+      tosVersion,
+      acceptedAt,
     };
     MOCK_USERS[email.toLowerCase()] = { password, user };
     const session: AuthSession = {

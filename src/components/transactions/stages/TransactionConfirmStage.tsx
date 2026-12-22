@@ -29,6 +29,9 @@ export function TransactionConfirmStage({
   const t = messages.transactions;
   const confirmLabel =
     kind === "deposit" ? t.confirm.confirmDeposit : t.confirm.confirmWithdrawal;
+  const isCustomAsset = Boolean(quote.asset?.issuer || (quote.asset?.code && quote.asset.code !== "XLM"));
+  const formatQuoteAmount = (val: number) =>
+    isCustomAsset ? `${val.toFixed(2)} ${quote.asset?.code}` : formatCurrency(val);
 
   return (
     <div
@@ -37,7 +40,7 @@ export function TransactionConfirmStage({
       aria-live="polite"
     >
       <div className={styles.summaryCard}>
-        <p className={styles.heroAmount}>{formatCurrency(quote.amount)}</p>
+        <p className={styles.heroAmount}>{formatQuoteAmount(quote.amount)}</p>
         <p className={styles.heroSubtext}>
           {kind === "deposit"
             ? t.confirm.depositAmount
@@ -49,7 +52,7 @@ export function TransactionConfirmStage({
         <div className={styles.detailRow}>
           <span className={styles.detailLabel}>{t.shared.amount}</span>
           <span className={`${styles.detailValue} ${styles.detailValueMono}`}>
-            {formatCurrency(quote.amount)}
+            {formatQuoteAmount(quote.amount)}
           </span>
         </div>
         <div className={styles.detailRow}>

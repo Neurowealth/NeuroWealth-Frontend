@@ -1,10 +1,9 @@
+import "@/test-utils/jsdom-setup";
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import { setupDomGlobals } from "@/test-setup";
-
-setupDomGlobals();
+window.HTMLElement.prototype.scrollIntoView ??= () => {};
 
 import TimePicker, { type TimeValue } from "./TimePicker";
 

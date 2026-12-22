@@ -46,6 +46,10 @@ export interface AppMessages {
     cancel: string;
     edit: string;
     open: string;
+    sessionExpiryWarning: {
+      message: string;
+      signIn: string;
+    };
   };
   errors: {
     notFound: {
@@ -339,6 +343,8 @@ export interface AppMessages {
         transactionDesc: string;
         weeklyTitle: string;
         weeklyDesc: string;
+        monthlyStatementTitle: string;
+        monthlyStatementDesc: string;
         productTitle: string;
         productDesc: string;
         securityTitle: string;
@@ -594,6 +600,19 @@ export interface AppMessages {
       disconnectVault: string;
       reconnectVault: string;
       destinationValid: string;
+      assetLabel: string;
+      assetHint: string;
+      addTrustline: string;
+      cancelTrustline: string;
+      trustlineCodeLabel: string;
+      trustlineCodePlaceholder: string;
+      trustlineIssuerLabel: string;
+      trustlineIssuerPlaceholder: string;
+      submitTrustline: string;
+      addingTrustline: string;
+      trustlineAdded: string;
+      trustlineInvalid: string;
+      trustlineFailed: string;
       anchoredNote: string;
       preparing: string;
     };
@@ -615,6 +634,7 @@ export interface AppMessages {
       retryUpdated: string;
       newTransaction: string;
       switchFlow: string;
+      saveReceipt: string;
     };
     history: {
       eyebrow: string;
@@ -656,6 +676,10 @@ export interface AppMessages {
       loadError: string;
       loadingLabel: string;
       loadingText: string;
+      exportCsv: string;
+      exporting: string;
+      exportEmpty: string;
+      exportFailed: string;
     };
     list: {
       heading: string;
@@ -706,6 +730,7 @@ export interface AppMessages {
         minWithdrawal: (min: number) => string;
         fundingAvailable: (amt: string) => string;
         withdrawAvailable: (amt: string) => string;
+        reserveBreach: (max: string, reserve: string) => string;
         enterDestination: string;
         validStellarAddress: string;
         federationLookupFailed: string;
@@ -1216,6 +1241,11 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       cancel: "Cancel",
       edit: "Edit",
       open: "Open",
+      sessionExpiryWarning: {
+        message:
+          "Your session expires in about {minutes} min. Sign in again now to keep your work.",
+        signIn: "Sign in again",
+      },
     },
     errors: {
       notFound: {
@@ -1660,6 +1690,9 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
           weeklyTitle: "Weekly digest",
           weeklyDesc:
             "Bundle performance summaries and highlights into a single weekly update.",
+          monthlyStatementTitle: "Monthly account statement",
+          monthlyStatementDesc:
+            "Receive a monthly summary of balance changes, transactions, and strategy performance.",
           productTitle: "Product updates",
           productDesc:
             "Hear about launches, experiments, and platform improvements.",
@@ -1928,6 +1961,19 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       form: {
         available: "Available {amount}",
         max: "Max",
+        assetLabel: "Asset",
+        assetHint: "Select a held Stellar asset or add a trustline.",
+        addTrustline: "Add trustline",
+        cancelTrustline: "Cancel",
+        trustlineCodeLabel: "Asset code",
+        trustlineCodePlaceholder: "e.g. USDC",
+        trustlineIssuerLabel: "Issuer address",
+        trustlineIssuerPlaceholder: "G...",
+        submitTrustline: "Approve trustline",
+        addingTrustline: "Adding trustline...",
+        trustlineAdded: "Trustline added for {code}. Balances refreshed.",
+        trustlineInvalid: "Enter a valid asset code (1-12 chars) and Stellar issuer address.",
+        trustlineFailed: "Unable to add trustline. Check XLM reserve and wallet approval.",
         amountValid: "Amount looks valid for the next confirmation step.",
         disconnect: "Disconnect",
         reconnect: "Reconnect",
@@ -1962,6 +2008,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         retryUpdated: "Retry after reviewing the updated validation details.",
         newTransaction: "New transaction",
         switchFlow: "Switch flow",
+        saveReceipt: "Save receipt",
       },
       history: {
         eyebrow: "Activity",
@@ -2004,6 +2051,10 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         loadError: "Unable to load transaction history.",
         loadingLabel: "Loading transactions",
         loadingText: "Loading transaction history…",
+        exportCsv: "Export CSV",
+        exporting: "Exporting…",
+        exportEmpty: "No transactions match the current filters.",
+        exportFailed: "The export failed. Please try again.",
       },
       list: {
         heading: "Transactions",
@@ -2062,6 +2113,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             `Minimum withdrawal amount is ${min} USDC.`,
           fundingAvailable: (amt: string) =>
             `Funding wallet only has ${amt} USDC available.`,
+          reserveBreach: (max: string, reserve: string) =>
+            `Withdraw at most ${max} XLM to keep the required ${reserve} XLM reserve.`,
           withdrawAvailable: (amt: string) =>
             `Available to withdraw is ${amt} USDC.`,
           enterDestination: "Enter a destination wallet address.",
@@ -2828,6 +2881,11 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       cancel: "Annuler",
       edit: "Modifier",
       open: "Ouvrir",
+      sessionExpiryWarning: {
+        message:
+          "Votre session expirera dans environ {minutes} min. Reconnectez-vous maintenant pour conserver votre travail.",
+        signIn: "Se reconnecter",
+      },
     },
     errors: {
       notFound: {
@@ -3281,6 +3339,9 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
           weeklyTitle: "Résumé hebdomadaire",
           weeklyDesc:
             "Regrouper les résumés de performance et les points saillants en une mise à jour hebdomadaire.",
+          monthlyStatementTitle: "Relevé de compte mensuel",
+          monthlyStatementDesc:
+            "Recevez un résumé mensuel des changements de solde, des transactions et de la performance de la stratégie.",
           productTitle: "Mises à jour du produit",
           productDesc:
             "Découvrez les lancements, les expériences et les améliorations de la plateforme.",
@@ -3555,6 +3616,19 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       form: {
         available: "Disponible {amount}",
         max: "Max",
+        assetLabel: "Actif",
+        assetHint: "Sélectionnez un actif Stellar détenu ou ajoutez une ligne de confiance.",
+        addTrustline: "Ajouter une ligne de confiance",
+        cancelTrustline: "Annuler",
+        trustlineCodeLabel: "Code de l'actif",
+        trustlineCodePlaceholder: "ex. USDC",
+        trustlineIssuerLabel: "Adresse de l'émetteur",
+        trustlineIssuerPlaceholder: "Clé publique G...",
+        submitTrustline: "Approuver la ligne de confiance",
+        addingTrustline: "Ajout en cours...",
+        trustlineAdded: "Ligne de confiance ajoutée pour {code}. Soldes actualisés.",
+        trustlineInvalid: "Saisissez un code d'actif valide (1-12 car.) et une adresse Stellar d'émetteur.",
+        trustlineFailed: "Impossible d'ajouter la ligne de confiance. Vérifiez la réserve XLM et la signature.",
         amountValid:
           "Le montant semble valide pour l'étape de confirmation suivante.",
         disconnect: "Déconnecter",
@@ -3591,6 +3665,7 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
           "Réessayez après avoir vérifié les détails de validation mis à jour.",
         newTransaction: "Nouvelle transaction",
         switchFlow: "Changer de flux",
+        saveReceipt: "Enregistrer le reçu",
       },
       history: {
         eyebrow: "Activité",
@@ -3635,6 +3710,10 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
         loadError: "Impossible de charger l'historique des transactions.",
         loadingLabel: "Chargement des transactions",
         loadingText: "Chargement de l'historique des transactions…",
+        exportCsv: "Exporter en CSV",
+        exporting: "Exportation…",
+        exportEmpty: "Aucune transaction ne correspond aux filtres actuels.",
+        exportFailed: "L'exportation a échoué. Veuillez réessayer.",
       },
       list: {
         heading: "Transactions",
@@ -3694,6 +3773,8 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
             `Le montant minimum du retrait est de ${min} USDC.`,
           fundingAvailable: (amt: string) =>
             `Le portefeuille de financement ne dispose que de ${amt} USDC.`,
+          reserveBreach: (max: string, reserve: string) =>
+            `Retirez au maximum ${max} XLM pour conserver la réserve requise de ${reserve} XLM.`,
           withdrawAvailable: (amt: string) =>
             `Le montant disponible pour le retrait est de ${amt} USDC.`,
           enterDestination:

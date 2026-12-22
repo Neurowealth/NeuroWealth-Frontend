@@ -8,7 +8,7 @@ import { NavWalletStatus } from "@/components/navbar/NavWalletStatus";
 import {
   WalletContext,
   type WalletContextState,
-} from "@/contexts/WalletProvider";
+} from "@/contexts";
 import { I18nProvider } from "@/contexts/I18nContext";
 
 setupDomGlobals();
@@ -17,10 +17,21 @@ Object.assign(globalThis, { React });
 const TEST_PUBLIC_KEY =
   "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
 
+const TRUNCATED_PUBLIC_KEY = "GBBD47...LLFLA5";
+
 describe("HeroActions + NavWalletStatus integration (#1307)", () => {
   afterEach(cleanup);
 
   it("navbar shows connected state after hero connects wallet", async () => {
+    const connect = mock.fn(async () => {
+      walletState = {
+        ...walletState,
+        connected: true,
+        publicKey: TEST_PUBLIC_KEY,
+        walletName: "Freighter",
+        walletProviderId: "freighter",
+      };
+    });
     let walletState: WalletContextState = {
       connected: false,
       isRestoring: false,
@@ -29,21 +40,12 @@ describe("HeroActions + NavWalletStatus integration (#1307)", () => {
       walletProviderId: undefined,
       networkStatus: { hasMismatch: false, appNetworkLabel: "Testnet" },
       balances: [],
-      connect: mock.fn(async () => {
-        // Simulate successful connection
-        walletState = {
-          ...walletState,
-          connected: true,
-          publicKey: TEST_PUBLIC_KEY,
-          walletName: "Freighter",
-          walletProviderId: "freighter",
-        };
-      }),
+      connect,
       disconnect: () => {},
       refreshBalances: async () => {},
     };
 
-    const { getByText, rerender, container } = render(
+    const { getByText, queryByText, rerender } = render(
       <I18nProvider>
         <WalletContext.Provider value={walletState}>
           <div>
@@ -55,10 +57,7 @@ describe("HeroActions + NavWalletStatus integration (#1307)", () => {
     );
 
     // Initially, navbar should not show wallet status (disconnected)
-    const initialNavContent = container.querySelector(
-      '[data-qa="wallet-status-badge"]',
-    );
-    assert.equal(initialNavContent, null);
+    assert.equal(queryByText(TRUNCATED_PUBLIC_KEY), null);
 
     // Hero should show Connect Wallet button
     const connectButton = getByText("Connect Wallet");
@@ -69,7 +68,7 @@ describe("HeroActions + NavWalletStatus integration (#1307)", () => {
 
     // Wait for connection to complete
     await waitFor(() => {
-      assert.equal((walletState.connect as ReturnType<typeof mock.fn>).mock.calls.length, 1);
+      assert.equal(connect.mock.calls.length, 1);
     });
 
     // Re-render with updated wallet state
@@ -85,9 +84,7 @@ describe("HeroActions + NavWalletStatus integration (#1307)", () => {
     );
 
     // Navbar should now show connected state with public key
-    const navBadge = container.querySelector('[data-qa="wallet-status-badge"]');
-    assert.ok(navBadge, "navbar should display wallet status badge after connection");
-    assert.ok(navBadge.textContent?.includes("GBBD…FLA5"));
+    assert.ok(getByText(TRUNCATED_PUBLIC_KEY));
 
     // Hero should show Open Dashboard button
     const dashboardButton = getByText("Open Dashboard →");
@@ -108,7 +105,7 @@ describe("HeroActions + NavWalletStatus integration (#1307)", () => {
       refreshBalances: async () => {},
     };
 
-    const { getByText, container } = render(
+    const { getByText, queryByText } = render(
       <I18nProvider>
         <WalletContext.Provider value={walletState}>
           <div>
@@ -120,8 +117,7 @@ describe("HeroActions + NavWalletStatus integration (#1307)", () => {
     );
 
     // Navbar should not show wallet status
-    const navBadge = container.querySelector('[data-qa="wallet-status-badge"]');
-    assert.equal(navBadge, null);
+    assert.equal(queryByText(TRUNCATED_PUBLIC_KEY), null);
 
     // Hero should show Connect Wallet button
     const connectButton = getByText("Connect Wallet");
@@ -142,7 +138,7 @@ describe("HeroActions + NavWalletStatus integration (#1307)", () => {
       refreshBalances: async () => {},
     };
 
-    const { getByText, container } = render(
+    const { getByText } = render(
       <I18nProvider>
         <WalletContext.Provider value={walletState}>
           <div>
@@ -154,9 +150,7 @@ describe("HeroActions + NavWalletStatus integration (#1307)", () => {
     );
 
     // Navbar should show connected state
-    const navBadge = container.querySelector('[data-qa="wallet-status-badge"]');
-    assert.ok(navBadge, "navbar should display wallet status badge");
-    assert.ok(navBadge.textContent?.includes("GBBD…FLA5"));
+    assert.ok(getByText(TRUNCATED_PUBLIC_KEY));
 
     // Hero should show Open Dashboard button
     const dashboardButton = getByText("Open Dashboard →");
