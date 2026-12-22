@@ -20,6 +20,12 @@ export function formatConfiguredNetworkLabel(): string {
   return getConfiguredStellarNetwork() === "mainnet" ? "PUBLIC" : "TESTNET";
 }
 
+export function getStellarTransactionExplorerUrl(txHash: string): string {
+  const explorerNetwork =
+    getConfiguredStellarNetwork() === "mainnet" ? "public" : "testnet";
+  return `https://stellar.expert/explorer/${explorerNetwork}/tx/${encodeURIComponent(txHash)}`;
+}
+
 export function networkPassphrasesMatch(
   expected: string,
   actual?: string | null,

@@ -46,6 +46,10 @@ export interface AppMessages {
     cancel: string;
     edit: string;
     open: string;
+    sessionExpiryWarning: {
+      message: string;
+      signIn: string;
+    };
   };
   errors: {
     notFound: {
@@ -1237,6 +1241,11 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       cancel: "Cancel",
       edit: "Edit",
       open: "Open",
+      sessionExpiryWarning: {
+        message:
+          "Your session expires in about {minutes} min. Sign in again now to keep your work.",
+        signIn: "Sign in again",
+      },
     },
     errors: {
       notFound: {
@@ -2872,6 +2881,11 @@ export const dictionaries: Record<AppLocale, AppMessages> = {
       cancel: "Annuler",
       edit: "Modifier",
       open: "Ouvrir",
+      sessionExpiryWarning: {
+        message:
+          "Votre session expirera dans environ {minutes} min. Reconnectez-vous maintenant pour conserver votre travail.",
+        signIn: "Se reconnecter",
+      },
     },
     errors: {
       notFound: {
