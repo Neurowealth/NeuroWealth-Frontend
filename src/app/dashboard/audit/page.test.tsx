@@ -61,9 +61,9 @@ test("AuditPage relies on DashboardShell chrome without rendering a duplicate Na
       AppRouterContext.Provider,
       { value: router },
       createElement(
-        AuthProvider,
+        I18nProvider,
         null,
-        createElement(I18nProvider, null, createElement(AuditPage)),
+        createElement(AuthProvider, null, createElement(AuditPage)),
       ),
     ),
   );
