@@ -60,8 +60,9 @@ export function TaxSummaryExport() {
         {t.year}
         <select
           value={year}
+          disabled={busy}
           onChange={(event) => setYear(Number(event.target.value))}
-          className="rounded border border-slate-300 bg-transparent px-2 py-1"
+          className="rounded border border-slate-300 bg-transparent px-2 py-1 disabled:opacity-50"
         >
           {Array.from({ length: 6 }, (_, i) => currentYear - i).map((option) => (
             <option key={option} value={option}>

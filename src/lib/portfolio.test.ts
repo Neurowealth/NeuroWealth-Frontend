@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { buildPortfolioPreviewUrl, normalizePortfolioPayload } from "./portfolio.ts";
+import { buildPortfolioPreviewUrl, normalizePortfolioPayload } from "./portfolio";
 
 test("normalizePortfolioPayload: truncates labels to 256 chars", () => {
   const longLabel = "A".repeat(300);

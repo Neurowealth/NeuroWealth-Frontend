@@ -169,7 +169,7 @@ export default function Sidebar() {
 
         {/* Sign out — 44px min touch target */}
         <button
-          onClick={signOut}
+          onClick={() => signOut()}
           className={cn(
             "group relative flex items-center gap-3 rounded-lg px-3 w-full text-sm font-medium",
             "min-h-[44px] text-text-muted hover:bg-white/5 hover:text-red-400 transition-colors duration-150",

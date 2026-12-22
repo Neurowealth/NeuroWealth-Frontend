@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useReducer, useRef } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import {
   ArrowDownCircle,
   ArrowUpCircle,
@@ -10,14 +10,18 @@ import {
   ChevronRight,
   ClipboardList,
   Loader2,
+  Download,
 } from "lucide-react";
 import {
   HistoryKind,
   HistoryStatus,
+  TransactionHistoryItem,
   TransactionHistoryPage,
+  transactionHistoryItemsToCsv,
 } from "@/lib/transaction-history";
 import { apiRequest } from "@/lib/api-client";
 import { formatCurrency, formatTimestamp } from "@/lib/formatters";
+import { getStellarTransactionExplorerUrl } from "@/lib/stellar-network";
 import { useI18n } from "@/contexts/I18nContext";
 import { EmptyState } from "@/components/ui/EmptyState";
 
@@ -100,6 +104,32 @@ function isDateRangeInvalid(dateFrom: string, dateTo: string): boolean {
 // ─── Config ──────────────────────────────────────────────────────────────────
 
 const PAGE_SIZE = 10;
+const EXPORT_PAGE_SIZE = 50;
+
+/** Fetch every page of transaction history matching `filter`, ignoring pagination. */
+async function fetchAllFilteredHistory(
+  filter: Pick<FilterState, "kind" | "status" | "dateFrom" | "dateTo">,
+  signal: AbortSignal,
+): Promise<TransactionHistoryItem[]> {
+  const items: TransactionHistoryItem[] = [];
+  for (let page = 1, totalPages = 1; page <= totalPages; page += 1) {
+    const params = new URLSearchParams({
+      kind: filter.kind,
+      status: filter.status,
+      dateFrom: filter.dateFrom,
+      dateTo: filter.dateTo,
+      page: String(page),
+      pageSize: String(EXPORT_PAGE_SIZE),
+    });
+    const result = await apiRequest<TransactionHistoryPage>(
+      `/api/transaction-history?${params.toString()}`,
+      { signal, timeoutMs: 15000 },
+    );
+    items.push(...result.items);
+    totalPages = result.totalPages;
+  }
+  return items;
+}
 
 type HistoryMessages = ReturnType<typeof useI18n>["messages"]["transactions"]["history"];
 
@@ -120,9 +150,6 @@ function statusChips(t: HistoryMessages): { label: string; value: HistoryStatus 
     { label: t.statusFailed, value: "failed" },
   ];
 }
-
-// Stellar Testnet explorer base URL
-const EXPLORER_BASE = "https://stellar.expert/explorer/testnet/tx";
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -215,7 +242,7 @@ function TxHashLink({ txHash }: TxHashLinkProps) {
   }
   return (
     <a
-      href={`${EXPLORER_BASE}/${txHash}`}
+      href={getStellarTransactionExplorerUrl(txHash)}
       target="_blank"
       rel="noopener noreferrer"
       className="inline-flex items-center gap-1 font-mono text-xs text-slate-500 dark:text-slate-500 hover:text-sky-600 dark:hover:text-sky-400 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-500 rounded"
@@ -643,6 +670,48 @@ export function TransactionHistory({ embedded = false }: TransactionHistoryProps
   const [filter, dispatchFilter] = useReducer(filterReducer, INITIAL_FILTER);
   const [dataState, dispatchData] = useReducer(dataReducer, INITIAL_DATA);
   const abortRef = useRef<AbortController | null>(null);
+  const exportAbortRef = useRef<AbortController | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportMessage, setExportMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => exportAbortRef.current?.abort();
+  }, []);
+
+  const exportCsv = async () => {
+    if (exportAbortRef.current) {
+      exportAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    exportAbortRef.current = controller;
+    setExporting(true);
+    setExportMessage(null);
+    try {
+      const items = await fetchAllFilteredHistory(filter, controller.signal);
+      if (controller.signal.aborted) return;
+      if (items.length === 0) {
+        setExportMessage(t.exportEmpty);
+        return;
+      }
+      const url = URL.createObjectURL(
+        new Blob([transactionHistoryItemsToCsv(items)], { type: "text/csv" }),
+      );
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "neurowealth-transaction-history.csv";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    } catch {
+      if (!controller.signal.aborted) {
+        setExportMessage(t.exportFailed);
+      }
+    } finally {
+      if (exportAbortRef.current === controller) {
+        exportAbortRef.current = null;
+      }
+      setExporting(false);
+    }
+  };
 
   useEffect(() => {
     if (abortRef.current) {
@@ -715,6 +784,26 @@ export function TransactionHistory({ embedded = false }: TransactionHistoryProps
         {/* Filter bar */}
         <div className="mb-6 rounded-xl border border-slate-200 dark:border-white/8 bg-white dark:bg-white/3 p-4">
           <FilterBar filter={filter} dispatch={dispatchFilter} />
+          <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 dark:border-white/8 pt-3">
+            <button
+              type="button"
+              onClick={exportCsv}
+              disabled={exporting}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-500 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300 disabled:opacity-50"
+            >
+              {exporting ? (
+                <Loader2 size={14} className="animate-spin" aria-hidden />
+              ) : (
+                <Download size={14} aria-hidden />
+              )}
+              {exporting ? t.exporting : t.exportCsv}
+            </button>
+            {exportMessage && (
+              <span role="status" className="text-xs text-slate-500 dark:text-slate-400">
+                {exportMessage}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Error banner */}

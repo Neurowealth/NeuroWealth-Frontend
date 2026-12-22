@@ -22,6 +22,8 @@ export interface MockAuthUserRecord {
   walletAddress?: string;
   createdAt: string;
   role?: UserRole;
+  tosVersion?: string;
+  acceptedAt?: string;
 }
 
 export interface ApiUserRecord {

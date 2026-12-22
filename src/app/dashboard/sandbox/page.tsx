@@ -1,16 +1,15 @@
 import { redirect } from "next/navigation";
 import SandboxClientPage from "./SandboxClientPage";
 
+import { isDashboardSandboxEnabled } from "@/lib/dashboard-sandbox";
+
 export const dynamic = "force-dynamic";
 
-const SANDBOX_ENABLED_IN_PRODUCTION =
-  process.env.NEXT_PUBLIC_ENABLE_DASHBOARD_SANDBOX === "true";
-
-const CAN_ACCESS_SANDBOX =
-  process.env.NODE_ENV !== "production" || SANDBOX_ENABLED_IN_PRODUCTION;
-
 export default function SandboxPage() {
-  if (!CAN_ACCESS_SANDBOX) {
+  // `dashboard/sandbox/layout.tsx` now gates this whole subtree. Keep the
+  // page-level check as defence in depth (and so this route stays protected if
+  // it is ever moved out from under that layout), reading the same helper.
+  if (!isDashboardSandboxEnabled()) {
     redirect("/dashboard");
   }
 

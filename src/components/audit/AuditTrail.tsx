@@ -83,6 +83,7 @@ export function AuditTrail() {
     a.download = `audit-trail-${new Date().toISOString().split("T")[0]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+    await getAuditService().logEvent("export", { format: "csv" });
   };
 
   const eventTypeLabels: Record<AuditEvent["eventType"], string> = {

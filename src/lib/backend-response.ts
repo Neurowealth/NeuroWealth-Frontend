@@ -285,6 +285,7 @@ const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
   FORBIDDEN: "You do not have permission to perform this action.",
   NOT_FOUND: "The requested resource was not found.",
   PAYLOAD_TOO_LARGE: "Request body is too large.",
+  UNSUPPORTED_MEDIA_TYPE: "The request content type is unsupported.",
   RATE_LIMITED: "Too many requests. Please try again later.",
   INTERNAL_ERROR: "The service could not complete the request.",
   SERVICE_UNAVAILABLE: "Service temporarily unavailable. Please try again.",

@@ -58,7 +58,6 @@ test("DatePicker renders correct day count (leap February) and month navigation 
   getByText("December 2023");
   fireEvent.click(getByRole("button", { name: "Next month" }));
   fireEvent.click(getByRole("button", { name: "Next month" }));
-  fireEvent.click(getByRole("button", { name: "Next month" }));
   getByText("February 2024");
 });
 

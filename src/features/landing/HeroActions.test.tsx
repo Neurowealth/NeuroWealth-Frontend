@@ -7,7 +7,7 @@ import { HeroActions } from "./HeroActions";
 import {
   WalletContext,
   type WalletContextState,
-} from "@/contexts/WalletProvider";
+} from "@/contexts";
 import { I18nProvider } from "@/contexts/I18nContext";
 
 setupDomGlobals();
@@ -89,7 +89,7 @@ describe("HeroActions component with shared wallet state", () => {
     });
   });
 
-  it("displays 'Connecting…' text while connection is in progress", async () => {
+  it("displays 'Connecting...' text while connection is in progress", async () => {
     let resolveConnect: (() => void) | undefined;
     const connectPromise = new Promise<void>((resolve) => {
       resolveConnect = resolve;
@@ -108,7 +108,7 @@ describe("HeroActions component with shared wallet state", () => {
     fireEvent.click(button);
 
     await waitFor(() => {
-      assert.ok(getByText("Connecting…"));
+      assert.ok(getByText("Connecting..."));
     });
 
     // Resolve the promise to complete the connection
@@ -168,7 +168,7 @@ describe("HeroActions component with shared wallet state", () => {
         '[data-qa="landing-connection-error"]',
       );
       assert.ok(errorElement);
-      assert.ok(errorElement.textContent?.includes("No wallet detected"));
+      assert.ok(errorElement.textContent?.includes("Freighter wallet not found. Please install it."));
     });
   });
 
@@ -203,13 +203,13 @@ describe("HeroActions component with shared wallet state", () => {
     const { getByText: getByTextDisconnected } = renderWithWallet(
       defaultDisconnectedWallet,
     );
-    assert.ok(getByTextDisconnected("Learn More"));
+    assert.ok(getByTextDisconnected("Learn More ↓"));
     cleanup();
 
     const { getByText: getByTextConnected } = renderWithWallet(
       defaultConnectedWallet,
     );
-    assert.ok(getByTextConnected("Learn More"));
+    assert.ok(getByTextConnected("Learn More ↓"));
   });
 
   it("renders secondary Open Dashboard button only when disconnected", () => {

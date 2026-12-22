@@ -9,8 +9,10 @@ import {
   parseTransactionKind,
   isTransactionWalletAddress,
   validateTransactionValues,
+  receiptToText,
   type ErrorMode,
   type TransactionRecoveryUI,
+  type TransactionReceipt,
 } from "@/lib/transactions";
 import { dictionaries } from "@/lib/i18n/messages";
 
@@ -378,4 +380,46 @@ test("validateTransactionValues accepts a federation withdrawal destination", ()
     tDomain,
   );
   assert.equal(errors.walletAddress, undefined);
+});
+
+function makeReceipt(overrides: Partial<TransactionReceipt> = {}): TransactionReceipt {
+  return {
+    kind: "deposit",
+    status: "success",
+    reference: "REF-123",
+    quote: {
+      kind: "deposit",
+      amount: 100,
+      fee: 2.5,
+      netAmount: 97.5,
+      totalDebit: 100,
+      reference: "REF-123",
+      walletAddress: "GABC",
+      walletLabel: "Freighter",
+      strategyLabel: "Balanced",
+      estimatedSettlement: "2026-01-01T00:00:00.000Z",
+    },
+    message: "Deposit confirmed",
+    failureReason: null,
+    explorerLabel: null,
+    settledAt: "2026-01-02T03:04:05.000Z",
+    ...overrides,
+  };
+}
+
+test("receiptToText includes reference, amount, fee, net amount, status and settlement time", () => {
+  const text = receiptToText(makeReceipt());
+  assert.match(text, /Reference: REF-123/);
+  assert.match(text, /Amount: 100\.00/);
+  assert.match(text, /Fee: 2\.50/);
+  assert.match(text, /Net amount: 97\.50/);
+  assert.match(text, /Status: success/);
+  assert.match(text, /Settled at: 2026-01-02T03:04:05\.000Z/);
+});
+
+test("receiptToText includes the failure reason for a failed transaction", () => {
+  const text = receiptToText(
+    makeReceipt({ status: "failure", failureReason: "Insufficient reserve" }),
+  );
+  assert.match(text, /Reason: Insufficient reserve/);
 });

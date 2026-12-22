@@ -120,7 +120,6 @@ test("POST /api/transactions ignores an unknown scenario in production", async (
   const res = await POST(makePostRequest(validDeposit, "bogus"));
   assert.equal(res.status, 200);
   assert.equal((await res.json()).success, true);
-  assert.equal((await res.json()).success, true);
 });
 
 test("POST /api/transactions returns 200 for valid deposit quote", async () => {
@@ -476,7 +475,7 @@ function mockBackend(
 ): Promise<void> {
   const originalEnv = process.env.NEUROWEALTH_API_BASE_URL;
   const originalFetch = globalThis.fetch;
-  process.env.NEUROWEALTH_API_BASE_URL = "http://mock-api.local";
+  process.env.NEUROWEALTH_API_BASE_URL = "https://mock-api.local";
 
   return run().finally(() => {
     restoreEnv("NEUROWEALTH_API_BASE_URL", originalEnv);

@@ -78,6 +78,7 @@ test("notifications settings page — every toggle's accessible name matches its
     channels.emailTitle,
     channels.transactionTitle,
     channels.weeklyTitle,
+    channels.monthlyStatementTitle,
     channels.productTitle,
     channels.securityTitle,
   ];
@@ -117,7 +118,7 @@ test("notifications settings page — enabled summary drops channel-gated sub-to
     ...DEFAULT_PREFERENCES,
     channels: { ...DEFAULT_PREFERENCES.channels, email: true },
     categories: { ...DEFAULT_PREFERENCES.categories, transactions: true, promotions: true },
-    emailDigest: { weeklyDigest: true, securityAlerts: true },
+    emailDigest: { weeklyDigest: true, securityAlerts: true, monthlyStatement: false },
   };
   localStorage.setItem(STORAGE_KEYS.NOTIFICATIONS, JSON.stringify(stored));
 
@@ -133,14 +134,14 @@ test("notifications settings page — enabled summary drops channel-gated sub-to
   const enabledCount = () => summaryLabel.nextElementSibling?.textContent;
   const toggle = (name: string) => fireEvent.click(view.getByRole("checkbox", { name }));
 
-  assert.equal(enabledCount(), "5 / 5");
+  assert.equal(enabledCount(), "5 / 6");
 
   fireEvent.click(view.getByRole("button", { name: t.actions.edit }));
 
   // Email off: transactions, weekly digest and promotions all stop counting
   // alongside email itself, leaving only security alerts (5 -> 1, not 5 -> 4).
   toggle(t.channels.emailTitle);
-  assert.equal(enabledCount(), "1 / 5");
+  assert.equal(enabledCount(), "1 / 6");
   // The sub-toggles keep their stored values; they are just gated off.
   assert.equal(
     (view.getByRole("checkbox", { name: t.channels.transactionTitle }) as HTMLInputElement).checked,
@@ -148,17 +149,17 @@ test("notifications settings page — enabled summary drops channel-gated sub-to
   );
 
   toggle(t.channels.emailTitle);
-  assert.equal(enabledCount(), "5 / 5");
+  assert.equal(enabledCount(), "5 / 6");
 
   // With only some dependents on, muting email drops exactly 1 + that many.
   toggle(t.channels.productTitle);
-  assert.equal(enabledCount(), "4 / 5");
+  assert.equal(enabledCount(), "4 / 6");
   toggle(t.channels.emailTitle);
-  assert.equal(enabledCount(), "1 / 5");
+  assert.equal(enabledCount(), "1 / 6");
 
   // Security alerts are not channel-gated: they were the one remaining count.
   toggle(t.channels.securityTitle);
-  assert.equal(enabledCount(), "0 / 5");
+  assert.equal(enabledCount(), "0 / 6");
 
   cleanup();
   localStorage.clear();

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -16,12 +15,6 @@ import { formatCurrency } from "@/lib/formatters";
 import EmptyState from "@/components/ui/EmptyState";
 import { FormattedCurrency, FormattedPercent } from "@/components/ui/FormattedValue";
 import { useI18n } from "@/contexts/I18nContext";
-
-// ── Placeholder / mock data ───────────────────────────────────────────────────
-// Replace with real API calls once the backend is wired.
-
-const MOCK_SUMMARY: PortfolioSummary | null = null; // set to null for empty state demo
-const MOCK_TRANSACTIONS: Transaction[] = [];
 
 // ── Stat card ─────────────────────────────────────────────────────────────────
 
@@ -121,9 +114,15 @@ function TransactionRow({ tx }: { tx: Transaction }) {
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-export default function DashboardOverview() {
-  const [summary] = useState<PortfolioSummary | null>(MOCK_SUMMARY);
-  const [transactions] = useState<Transaction[]>(MOCK_TRANSACTIONS);
+interface DashboardOverviewProps {
+  summary?: PortfolioSummary | null;
+  transactions?: readonly Transaction[];
+}
+
+export default function DashboardOverview({
+  summary = null,
+  transactions = [],
+}: DashboardOverviewProps) {
   const { messages } = useI18n();
   const t = messages?.dashboard?.overview;
 

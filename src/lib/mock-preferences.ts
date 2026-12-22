@@ -20,6 +20,8 @@ export interface NotificationPreferences {
   emailDigest: {
     weeklyDigest: boolean;
     securityAlerts: boolean;
+    /** Opt-in monthly statement summarizing balance changes, transactions, and strategy performance. */
+    monthlyStatement: boolean;
   };
   /** Alert when the active strategy's APY drops below a percentage. */
   apyAlert?: ApyAlertPreference;
@@ -44,5 +46,6 @@ export const DEFAULT_PREFERENCES: NotificationPreferences = {
   emailDigest: {
     weeklyDigest: true,
     securityAlerts: true,
+    monthlyStatement: false,
   },
 };

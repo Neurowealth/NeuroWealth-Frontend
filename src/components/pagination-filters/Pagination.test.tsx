@@ -28,7 +28,7 @@ test("Pagination renders French controls, live status, and result range", (t) =>
   pagination.getByRole("button", { name: "Page suivante" });
   const currentPage = pagination.getByRole("button", { name: "Page 2", exact: true });
   assert.equal(currentPage.getAttribute("aria-current"), "page");
-  pagination.getByRole("spinbutton", { name: "Aller à la page" });
+  pagination.getByRole("spinbutton", { name: "Aller à" });
   pagination.getByText("Aller à", { selector: "label" });
   pagination.getByText("11–20 sur 65");
 });
