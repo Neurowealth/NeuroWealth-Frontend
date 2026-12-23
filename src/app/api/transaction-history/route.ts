@@ -12,11 +12,31 @@ import {
   successResponse,
 } from "@/lib/api-response";
 import { transactionHistoryQuerySchema, zodErrorToDetails } from "@/lib/validation/api";
-import { requireAuth } from "@/lib/api-auth";
+import { requireAuth, getSessionFromRequest } from "@/lib/api-auth";
+import { checkRateLimit, getRateLimitKey } from "@/lib/rate-limit";
 
 export function GET(req: NextRequest) {
   const authError = requireAuth(req);
   if (authError) return authError;
+
+  const session = getSessionFromRequest(req);
+  const clientId = session?.userId ?? getRateLimitKey(req);
+  const rateLimit = checkRateLimit(`GET:/api/transaction-history:${clientId}`, {
+    maxRequests: 30,
+    windowMs: 60_000,
+  });
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      errorResponse(ERROR_CODE.RATE_LIMITED, "Too many requests. Please try again later."),
+      {
+        status: HTTP_STATUS.TOO_MANY_REQUESTS,
+        headers: {
+          "Cache-Control": "no-store",
+          "Retry-After": String(Math.ceil(rateLimit.retryAfterMs / 1000)),
+        },
+      },
+    );
+  }
 
   const params = req.nextUrl.searchParams;
 
