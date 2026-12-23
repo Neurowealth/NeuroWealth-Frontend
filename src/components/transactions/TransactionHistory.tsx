@@ -52,7 +52,8 @@ interface DataState {
 type DataAction =
   | { type: "FETCH_START" }
   | { type: "FETCH_SUCCESS"; payload: TransactionHistoryPage }
-  | { type: "FETCH_ERROR"; message: string };
+  | { type: "FETCH_ERROR"; message: string }
+  | { type: "VALIDATION_SKIP" };
 
 // ─── Reducers ────────────────────────────────────────────────────────────────
 
@@ -90,8 +91,14 @@ function dataReducer(state: DataState, action: DataAction): DataState {
     case "FETCH_SUCCESS":
       return { data: action.payload, loading: false, error: null };
     case "FETCH_ERROR":
-      return { ...state, loading: false, error: action.message };
+      return { data: null, loading: false, error: action.message };
+    case "VALIDATION_SKIP":
+      return { ...state, loading: false, error: null };
   }
+}
+
+function isDateRangeInvalid(dateFrom: string, dateTo: string): boolean {
+  return Boolean(dateFrom && dateTo && dateFrom > dateTo);
 }
 
 // ─── Config ──────────────────────────────────────────────────────────────────
@@ -370,6 +377,10 @@ function FilterBar({ filter, dispatch }: FilterBarProps) {
     filter.status !== "all" ||
     filter.dateFrom !== "" ||
     filter.dateTo !== "";
+  const invalidDateRange = isDateRangeInvalid(filter.dateFrom, filter.dateTo);
+  const dateInputBorderClass = invalidDateRange
+    ? "border-red-500/60 focus:border-red-500 focus:ring-red-500"
+    : "border-slate-200 dark:border-white/15 focus:border-sky-500 focus:ring-sky-500";
 
   return (
     <div className="space-y-3">
@@ -434,7 +445,9 @@ function FilterBar({ filter, dispatch }: FilterBarProps) {
               type="date"
               value={filter.dateFrom}
               onChange={(e) => dispatch({ type: "SET_DATE_FROM", value: e.target.value })}
-              className="h-8 rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-white/5 px-2.5 text-xs text-slate-700 dark:text-slate-300 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-colors"
+              aria-invalid={invalidDateRange || undefined}
+              aria-describedby={invalidDateRange ? "date-range-error" : undefined}
+              className={`h-8 rounded-lg border bg-white dark:bg-white/5 px-2.5 text-xs text-slate-700 dark:text-slate-300 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-1 transition-colors ${dateInputBorderClass}`}
               aria-label={t.fromDate}
             />
           </div>
@@ -448,7 +461,9 @@ function FilterBar({ filter, dispatch }: FilterBarProps) {
               type="date"
               value={filter.dateTo}
               onChange={(e) => dispatch({ type: "SET_DATE_TO", value: e.target.value })}
-              className="h-8 rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-white/5 px-2.5 text-xs text-slate-700 dark:text-slate-300 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-colors"
+              aria-invalid={invalidDateRange || undefined}
+              aria-describedby={invalidDateRange ? "date-range-error" : undefined}
+              className={`h-8 rounded-lg border bg-white dark:bg-white/5 px-2.5 text-xs text-slate-700 dark:text-slate-300 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-1 transition-colors ${dateInputBorderClass}`}
               aria-label={t.toDate}
             />
           </div>
@@ -464,6 +479,12 @@ function FilterBar({ filter, dispatch }: FilterBarProps) {
           </button>
         )}
       </div>
+
+      {invalidDateRange && (
+        <p id="date-range-error" role="alert" className="text-xs text-red-400">
+          {t.invalidDateRange}
+        </p>
+      )}
     </div>
   );
 }
@@ -583,6 +604,9 @@ function MobileCards({
 }) {
   const { messages } = useI18n();
   const t = messages.transactions.history;
+  if (!loading && (!data || data.items.length === 0)) {
+    return null;
+  }
   return (
     /* Spec: card list layout on mobile */
     <div className="flex flex-col gap-3 md:hidden">
@@ -692,6 +716,10 @@ export function TransactionHistory({ embedded = false }: TransactionHistoryProps
   useEffect(() => {
     if (abortRef.current) {
       abortRef.current.abort();
+    }
+    if (isDateRangeInvalid(filter.dateFrom, filter.dateTo)) {
+      dispatchData({ type: "VALIDATION_SKIP" });
+      return;
     }
     const controller = new AbortController();
     abortRef.current = controller;
