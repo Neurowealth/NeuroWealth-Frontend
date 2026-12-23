@@ -157,9 +157,9 @@ export function filterAndPaginateHistory(
   }
 
   if (filter.dateTo) {
-    // include the full dateTo day
+    // include the full dateTo day in UTC regardless of host timezone or DST
     const to = new Date(filter.dateTo);
-    to.setDate(to.getDate() + 1);
+    to.setUTCDate(to.getUTCDate() + 1);
     items = items.filter((item) => new Date(item.occurredAt).getTime() < to.getTime());
   }
 
